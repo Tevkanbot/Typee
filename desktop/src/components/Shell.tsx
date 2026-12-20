@@ -1,0 +1,407 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { Icon } from "./Icon";
+import { Hint } from "./Hint";
+import type { RecordingState } from "../bridge";
+import { t } from "../i18n";
+
+// The status pill is narrow and its second line is shared with the model name,
+// so the mode gets a short caption. The full wording lives on the «ИИ» page,
+// where there is room for it.
+const PIPELINE_LABEL = (): Record<string, string> => ({
+  local: t("Локально"),
+  hybrid: t("Локально + LLM"),
+  cloud: t("Облако"),
+});
+
+export type TabId = "settings" | "models" | "text" | "ai" | "integrations" | "history" | "stats" | "info";
+
+type NavItem = { id: TabId; label: string; icon: string; count?: number };
+type NavGroup = { id: string; label: string; items: NavItem[] };
+
+export const NAV_GROUPS = (): NavGroup[] => ([
+  { id: "core", label: t("Основное"), items: [
+    { id: "settings", label: t("Настройки"), icon: "sliders" },
+    { id: "models", label: t("Модели"), icon: "cpu" },
+  ] },
+  { id: "processing", label: t("Обработка"), items: [
+    { id: "text", label: t("Текст"), icon: "text" },
+    { id: "ai", label: t("LLM-обработка"), icon: "spark" },
+  ] },
+  { id: "integrations", label: t("Интеграции"), items: [
+    { id: "integrations", label: t("Провайдеры и ключи"), icon: "server" },
+  ] },
+  { id: "data", label: t("Данные"), items: [
+    { id: "history", label: t("История"), icon: "clock" },
+    { id: "stats", label: t("Статистика"), icon: "chart" },
+  ] },
+  { id: "help", label: t("Помощь"), items: [{ id: "info", label: t("Справка"), icon: "info" }] },
+]);
+
+// Match the native window configuration on the first frame. Plain browser
+// previews have no Tauri target, so they fall back to the host's user agent.
+const IS_MACOS = import.meta.env.TAURI_ENV_PLATFORM
+  ? import.meta.env.TAURI_ENV_PLATFORM === "darwin"
+  : typeof navigator !== "undefined" && /Macintosh/.test(navigator.userAgent);
+
+export function TitleBar({ collapsed, onToggleCollapse, fullWidth, actionsRef }: { collapsed?: boolean; onToggleCollapse?: () => void; fullWidth?: boolean; actionsRef?: Ref<HTMLDivElement> }) {
+  async function withWindow(action: "minimize" | "maximize" | "close") {
+    const win = getCurrentWindow();
+    if (action === "minimize") await win.minimize();
+    if (action === "maximize") await win.toggleMaximize();
+    if (action === "close") await win.close();
+  }
+
+  // macOS reserves a separate row for native window controls. Keep the sidebar
+  // toggle in the same DOM position when collapsing so keyboard focus survives.
+  // Tauri's drag region works in WKWebView and excludes buttons automatically.
+  return (
+    <div className={`titlebar${IS_MACOS ? " titlebar--macos" : ""}${fullWidth ? " titlebar--full" : ""}`} data-tauri-drag-region="deep">
+      {IS_MACOS && <div className="titlebar__native" aria-hidden="true"/>}
+      <div className="titlebar__rail"><Brand collapsed={collapsed} onToggleCollapse={onToggleCollapse}/></div>
+      <div className="titlebar__bar">
+        {fullWidth && <div className="titlebar__actions" ref={actionsRef}/>}
+        {!IS_MACOS && <>
+          <button className="btn btn--ghost titlebar__button" onClick={() => void withWindow("minimize")} aria-label={t("Свернуть")}><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5h6" stroke="currentColor" strokeWidth="1"/></svg></button>
+          <button className="btn btn--ghost titlebar__button" onClick={() => void withWindow("maximize")} aria-label={t("Развернуть")}><svg width="10" height="10" viewBox="0 0 10 10"><rect x="2" y="2" width="6" height="6" stroke="currentColor" strokeWidth="1" fill="none"/></svg></button>
+          <button className="btn btn--ghost titlebar__button titlebar__button--close" onClick={() => void withWindow("close")} aria-label={t("Закрыть")}><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6" stroke="currentColor" strokeWidth="1"/></svg></button>
+        </>}
+      </div>
+    </div>
+  );
+}
+
+export function Brand({ collapsed, onToggleCollapse }: { collapsed?: boolean; onToggleCollapse?: () => void }) {
+  return (
+    <div className="sidebar-brand">
+      <div className="sidebar-brand__name">Sotto</div>
+      {onToggleCollapse && <SidebarToggle collapsed={collapsed} onToggle={onToggleCollapse}/>}
+    </div>
+  );
+}
+
+// The button is the same in both states — only its place changes: to the right
+// of the name, and in a collapsed sidebar it is the only one and sits centred.
+// Hiding it behind hover is not an option: nobody hovers over an element they
+// do not know about — that is the same unread button as before, only without a
+// place of its own.
+function SidebarToggle({ collapsed, onToggle }: { collapsed?: boolean; onToggle: () => void }) {
+  const label = collapsed ? t("Развернуть сайдбар") : t("Свернуть сайдбар");
+  return (
+    <Hint text={label}>
+      <button
+        className="sidebar-brand__toggle"
+        type="button"
+        onClick={onToggle}
+        aria-label={label}
+      >
+        <Icon name="panel" size={15}/>
+      </button>
+    </Hint>
+  );
+}
+
+export type DownloadProgress = { model?: string; downloaded: number; total: number | null };
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(0)} MB`;
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
+}
+
+type StatusMotion = "pulse" | "spin";
+
+/** Rings spread while recording; an arc turns while recognising or loading. */
+function StatusDot({ color, motion }: { color: string; motion?: StatusMotion }) {
+  return <span className="status-dot" data-motion={motion} style={{ color }}/>;
+}
+
+export function StatusPill({ state, pipelineMode, loadedModel, loadsOnDemand, downloadProgress, compact }: { state?: RecordingState; pipelineMode?: string; loadedModel?: string | null; loadsOnDemand?: boolean; downloadProgress?: DownloadProgress | null; compact?: boolean }) {
+  // Every working state is green — the app is fine and doing its job — and
+  // red is left to an error alone. The states differ by motion instead.
+  const map: Record<RecordingState, { dot: string; motion?: StatusMotion; text: string; sub: string }> = {
+    idle: { dot: "var(--ok)", text: t("Готово"), sub: "" },
+    recording: { dot: "var(--ok)", motion: "pulse", text: t("Идёт запись"), sub: "" },
+    processing: { dot: "var(--ok)", motion: "spin", text: t("Распознаю"), sub: "" },
+    done: { dot: "var(--ok)", text: t("Готово"), sub: "" },
+    loading: { dot: "var(--ok)", motion: "spin", text: t("Загружаю модель"), sub: "..." },
+    error: { dot: "var(--err)", text: t("Ошибка"), sub: "" },
+  };
+  const current = state || "idle";
+  const s = map[current];
+  const model = loadedModel?.trim() || "";
+  const pipelineLabel = PIPELINE_LABEL()[pipelineMode ?? ""];
+  const active = current !== "idle" && current !== "done" && current !== "error";
+  const isCloud = pipelineMode === "cloud";
+  // With no model «Готово» is a lie: you can record, but there is nothing to
+  // transcribe with. At rest the absence of a model becomes the headline itself,
+  // while the second line stays reserved for the pipeline mode so the caption
+  // does not duplicate it.
+  const idleWithoutModel = !model && !active && current !== "error";
+  // A model unloaded on idle is not a loss: the file is in place and the very
+  // next dictation brings it back into memory. «Не загружена» would read here as
+  // a breakage and would send a person off to repair something that works.
+  const headline = idleWithoutModel
+    ? (loadsOnDemand ? t("Модель выгружена") : t("Модель не загружена"))
+    : s.text;
+  const dot = idleWithoutModel ? "var(--ink-mute)" : s.dot;
+  const motion = idleWithoutModel ? undefined : s.motion;
+  const modelLabel = model || t("Модель не загружена");
+  const idleDetail = [loadsOnDemand ? t("вернётся при диктовке") : "", pipelineLabel]
+    .filter(Boolean)
+    .join(" · ");
+  const detail = idleWithoutModel
+    ? idleDetail
+    : (pipelineLabel ? `${modelLabel} · ${pipelineLabel}` : modelLabel);
+
+  // A collapsed sidebar gets its own markup rather than the same markup with
+  // children hidden: the pill's padding and flex are set inline, and the CSS for
+  // the collapsed state could not override them — the box stayed "wide" and the
+  // dot inside drifted off centre by the width of the hidden text.
+  if (compact) {
+    const title = detail ? `${headline} · ${detail}` : headline;
+    return (
+      <Hint asChild text={title}><div style={{ display: "grid", placeItems: "center", height: 42, borderRadius: "var(--radius)", background: "var(--bg-2)", border: isCloud ? "1px solid var(--accent-soft-2)" : "1px solid var(--line)" }}>
+        <StatusDot color={dot} motion={motion}/>
+      </div></Hint>
+    );
+  }
+
+  const showDownload = current === "loading" && downloadProgress && downloadProgress.downloaded > 0;
+  if (showDownload) {
+    const { downloaded, total, model } = downloadProgress;
+    const percent = total && total > 0 ? Math.min(100, Math.round((downloaded / total) * 100)) : null;
+    const headline = model ? t("Скачиваю {p0}", { p0: model }) : t("Скачиваю модель");
+    const detail = total
+      ? `${formatBytes(downloaded)} / ${formatBytes(total)}${percent != null ? ` · ${percent}%` : ""}`
+      : t("{p0} (размер уточняется…)", { p0: formatBytes(downloaded) });
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: "var(--radius)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <StatusDot color={s.dot} motion={s.motion}/>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ font: "500 12px/1.1 var(--font-sans)", color: "var(--ink)" }}>{headline}</div>
+            <div style={{ font: "500 10px/1 var(--font-mono)", color: "var(--ink-mute)", marginTop: 3, letterSpacing: "0.04em" }}>{detail}</div>
+          </div>
+        </div>
+        <div style={{ position: "relative", height: 4, borderRadius: 999, background: "var(--bg-4)", overflow: "hidden" }}>
+          {percent != null
+            ? <div style={{ position: "absolute", inset: 0, width: `${percent}%`, background: "var(--accent)", borderRadius: 999, transition: "width 200ms ease" }}/>
+            : <div style={{ position: "absolute", inset: 0, width: "40%", background: "linear-gradient(90deg, transparent, var(--accent), transparent)", animation: "progress-sweep 1.15s ease-in-out infinite", borderRadius: 999 }}/>
+          }
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: "var(--bg-2)", border: isCloud ? "1px solid var(--accent-soft-2)" : "1px solid var(--line)", borderRadius: "var(--radius)" }}>
+      <StatusDot color={dot} motion={motion}/>
+      <div className="status-pill__text" style={{ minWidth: 0, flex: 1 }}>
+        <div style={{ font: "500 12px/1.1 var(--font-sans)", color: "var(--ink)", display: "flex", alignItems: "center", gap: 6 }}>{headline}{isCloud && <span className="tag tag--accent" style={{ height: 16, fontSize: 9, padding: "0 5px" }}>Cloud</span>}</div>
+        {detail && <Hint asChild ifClipped text={detail}><div style={{ font: "500 10px/1.2 var(--font-mono)", color: "var(--ink-mute)", marginTop: 3, letterSpacing: "0.04em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{detail}</div></Hint>}
+      </div>
+    </div>
+  );
+}
+
+export function Sidebar({ tab, onTab, recordingState, pipelineMode, loadedModel, loadsOnDemand, theme, onToggleTheme, downloadProgress, collapsed: sidebarCollapsed }: { tab: TabId; onTab: (tab: TabId) => void; recordingState?: RecordingState; pipelineMode?: string; loadedModel?: string | null; loadsOnDemand?: boolean; theme: "dark" | "light"; onToggleTheme: () => void; downloadProgress?: DownloadProgress | null; collapsed?: boolean }) {
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved = window.localStorage.getItem("sotto.nav.collapsed");
+      if (saved) return JSON.parse(saved) as Record<string, boolean>;
+    } catch {/* ignore */}
+    return { data: true, help: true };
+  });
+
+  function toggleGroup(id: string) {
+    setCollapsed((current) => {
+      const next = { ...current, [id]: !current[id] };
+      try { window.localStorage.setItem("sotto.nav.collapsed", JSON.stringify(next)); } catch {/* ignore */}
+      return next;
+    });
+  }
+
+  return (
+    <aside className="win__sidebar">
+      <nav className="nav" aria-label={t("Разделы")}>
+        {NAV_GROUPS().map((group) => {
+          const active = group.items.some((item) => item.id === tab);
+          const isCollapsed = collapsed[group.id] && !active;
+          return (
+            <div key={group.id} className="nav__group-wrap">
+              <button data-testid={`nav-group-${group.id}`} className="nav__group" type="button" aria-expanded={!isCollapsed} onClick={() => toggleGroup(group.id)}>
+                <span>{group.label}</span>
+                <Icon name="chev-down" size={12} style={{ transform: isCollapsed ? "rotate(-90deg)" : "none", transition: "transform 160ms ease" }}/>
+              </button>
+              <div className="nav__group-items" data-collapsed={isCollapsed ? "true" : "false"}>
+                <div>
+                  {group.items.map((item) => {
+                    const button = (
+                      <button key={item.id} data-testid={`nav-${item.id}`} className="nav__item" aria-selected={tab === item.id} onClick={() => onTab(item.id)}>
+                        <span style={{ color: tab === item.id ? "var(--accent)" : "var(--ink-mute)", display: "flex" }}><Icon name={item.icon} size={15}/></span>
+                        <span>{item.label}</span>
+                        {item.count != null && <span className="nav__count">{item.count}</span>}
+                      </button>
+                    );
+                    // Collapsed, the item is an icon and the name lives in the
+                    // bubble. Expanded, the name is right there — a hint that
+                    // repeats what is written is noise.
+                    return sidebarCollapsed
+                      ? <Hint key={item.id} text={item.label} className="hint-anchor--block">{button}</Hint>
+                      : button;
+                  })}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </nav>
+      <div className="sidebar-actions">
+        <button className="theme-toggle" type="button" onClick={onToggleTheme} aria-label={theme === "dark" ? t("Включить светлую тему") : t("Включить темную тему")}>
+          <span className="theme-toggle__icon"><Icon name={theme === "dark" ? "moon" : "sun"} size={15}/></span>
+          <span className="theme-toggle__text">{t("Тема")}</span>
+          <span className="theme-toggle__value">{theme === "dark" ? t("Темная") : t("Светлая")}</span>
+        </button>
+      </div>
+      <div className="sidebar-footer"><StatusPill state={recordingState} pipelineMode={pipelineMode} loadedModel={loadedModel} loadsOnDemand={loadsOnDemand} downloadProgress={downloadProgress} compact={sidebarCollapsed}/></div>
+    </aside>
+  );
+}
+
+/** Redesigned page header used by Stage-2+ pages. Renders inside `.page`. */
+export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
+  return (
+    <div className="page-header">
+      <div className="page-header__main">
+        <h1 className="page-title">{title}</h1>
+        {sub && <p className="page-sub">{sub}</p>}
+      </div>
+      {actions && <div className="page-actions">{actions}</div>}
+    </div>
+  );
+}
+
+/** Small uppercase mono section label used inside redesigned pages. */
+/** The one section card.
+ *
+ *  `pad` is a name, not a number, on purpose: the padding of a card is a
+ *  decision about what kind of card it is, and while it was written inline the
+ *  same `.card` came out at 18, 14, 20, `12px 16px`, `10px 14px` and
+ *  `4px 22px` on neighbouring pages. See `.card` in styles.css for what each
+ *  name means. */
+export function Card({ pad = "default", accent, className, style, children }: {
+  pad?: "default" | "rows";
+  accent?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+}) {
+  const classes = ["card", pad === "default" ? "" : `card--${pad}`, accent ? "accent" : "", className ?? ""];
+  return <section className={classes.filter(Boolean).join(" ")} style={style}>{children}</section>;
+}
+
+/** The heading row of a card. `actions` go to the right edge; `sub` is the
+ *  explanatory line under the title, `hint` the «i» beside it. */
+export function CardHead({ title, sub, hint, icon, actions }: {
+  title: string;
+  sub?: string;
+  hint?: string;
+  icon?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="card-head">
+      <div className="card-head__text">
+        <h2 className="card-head__title">
+          {icon && <span className="card-head__icon"><Icon name={icon} size={15}/></span>}
+          {title}
+          {hint && <Hint text={hint}/>}
+        </h2>
+        {sub && <p className="card-head__sub">{sub}</p>}
+      </div>
+      {actions && <div className="card-head__actions">{actions}</div>}
+    </div>
+  );
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <div className="section-label">{children}</div>;
+}
+
+export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange?: (value: boolean) => void; label?: string; disabled?: boolean }) {
+  return <button type="button" className="switch" data-on={on ? "true" : "false"} disabled={disabled} onClick={() => onChange?.(!on)} aria-pressed={on} aria-label={label ?? (on ? t("Включено") : t("Выключено"))}/>;
+}
+
+/**
+ * A switch made of several segments.
+ *
+ * The selection highlight is not the button's own background but a separate
+ * backdrop that slides beneath it. Selection used to repaint two buttons
+ * instantly, and on long captions («Переключатель» → «Удержание») that read as
+ * one element being swapped for another rather than as movement. The backdrop
+ * can only slide if it knows where to — hence measuring the selected button
+ * instead of computing a fraction of the width: segments come in different
+ * widths, and between Russian and English those widths differ as well.
+ *
+ * The styles moved into CSS: neither the transition nor respect for
+ * `prefers-reduced-motion`.
+ */
+export function Segmented({ value, options, onChange, disabled = false }: { value: string; options: Array<string | { value: string; label: string; icon?: string; hint?: string }>; onChange?: (value: string) => void; disabled?: boolean }) {
+  const items = options.map((opt) => (typeof opt === "string" ? { value: opt, label: opt, icon: undefined, hint: undefined } : opt));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const selectedIndex = items.findIndex((item) => item.value === value);
+  // The captions are part of the key on purpose: changing the UI language
+  // changes the button widths without touching the selection or their count.
+  const labelsKey = items.map((item) => item.label).join("\u0000");
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const button = root.querySelectorAll<HTMLButtonElement>(".segmented__option")[selectedIndex];
+    if (!button) {
+      setThumb(null);
+      return;
+    }
+    // Both share one origin — the switch's padding-box: `offsetLeft` is measured
+    // from it, and so is the backdrop's `left: 0`. The border-width correction
+    // that suggests itself shifts the backdrop by exactly that one pixel to the
+    // left — verified by measurement.
+    const measure = () => setThumb({ left: button.offsetLeft, width: button.offsetWidth });
+    measure();
+    // Segment width depends on the width of the row: in a narrow window «Режим
+    // записи» shrinks along with its column, and the backdrop must follow it.
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [selectedIndex, items.length, labelsKey]);
+
+  return (
+    <div className="segmented" ref={rootRef} data-disabled={disabled ? "true" : undefined}>
+      {/* It appears after the first measurement, so there is no slide-in from
+          the left on mount: the element is born already in place, and the
+          transition starts working from the next change of selection. */}
+      {thumb && <span className="segmented__thumb" aria-hidden="true" style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }}/>}
+      {items.map((item) => {
+        // A `hint` is for a segment whose caption is a symbol rather than a
+        // word («Aa.»): it names the choice on hover and to a screen reader.
+        const button = (
+          <button
+            key={item.value}
+            type="button"
+            className="segmented__option"
+            data-selected={item.value === value ? "true" : "false"}
+            aria-pressed={item.value === value}
+            aria-label={item.hint}
+            disabled={disabled}
+            onClick={() => onChange?.(item.value)}
+          >
+            {item.icon && <Icon name={item.icon} size={13}/>} {item.label}
+          </button>
+        );
+        return item.hint ? <Hint key={item.value} asChild text={item.hint}>{button}</Hint> : button;
+      })}
+    </div>
+  );
+}

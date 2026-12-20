@@ -1,0 +1,67 @@
+name: Windows portable
+on:
+  push:
+    branches: [main, 'portable/**']
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    if: github.repository == 'Tevkanbot/Typee' && github.event.repository.private == false
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable 2026-09-03
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: desktop/src-tauri -> target
+          key: portable-${{ hashFiles('.cargo/config.toml', 'scripts/*.cmake', 'scripts/native-components.json', 'scripts/sherpa-runtime.lock', 'desktop/src-tauri/native/**') }}
+      - name: Install and test UI
+        working-directory: desktop
+        run: |
+          pnpm install --frozen-lockfile
+          if ($LASTEXITCODE) { exit 1 }
+          pnpm test
+      - name: Cache pinned Sherpa archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: desktop/src-tauri/target/sherpa-runtime/*.tar.bz2
+          key: sherpa-win64-${{ hashFiles('scripts/sherpa-runtime.lock') }}
+      - name: Test portable packaging and license completeness
+        run: node --test scripts/build-portable.test.mjs scripts/generate-model-license-inventory.test.mjs scripts/itex-license.test.mjs
+      - name: Build Windows x64 CPU and CLI
+        working-directory: desktop
+        run: |
+          pnpm tauri build --no-bundle -- --locked
+          if ($LASTEXITCODE) { exit 1 }
+          node ../scripts/build-cli.mjs --release
+          if ($LASTEXITCODE) { exit 1 }
+          # Restore verified DLLs even when Cargo reused a cached build script.
+          Copy-Item src-tauri/.tauri-native/windows/x64/*.dll src-tauri/target/release -Force
+          ./src-tauri/target/release/bin/sotto.exe --version
+      - name: Package portable and record SHA-256
+        run: |
+          ./scripts/build-portable.ps1 -BinaryDirectory desktop/src-tauri/target/release -OutputPath out/Sotto-portable.zip
+          $digest = (Get-FileHash out/Sotto-portable.zip -Algorithm SHA256).Hash
+          "$digest  Sotto-portable.zip" | Set-Content out/Sotto-portable.sha256 -Encoding ascii
+          "Licensing / Лицензии: [ITex 1.0.0](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_SHA/LICENSE.MD), [scope / область действия](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_SHA/LICENSE_SCOPE.md), [original MIT](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_SHA/docs/licenses/SOTTO-MIT.txt)" >> $env:GITHUB_STEP_SUMMARY
+          "Commit $env:GITHUB_SHA / SHA-256 $digest" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: portable-${{ github.sha }}-${{ github.run_attempt }}
+          path: out/Sotto-portable.*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1

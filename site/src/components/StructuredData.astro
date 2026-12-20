@@ -1,0 +1,87 @@
+---
+import { capabilities } from '../data/capabilities';
+import { AUTHOR, LINKS, OG_IMAGE, REPO } from '../data/product';
+import { latestRelease } from '../data/release';
+import { translationsFor } from '../i18n/context';
+
+interface Props {
+  canonical: URL;
+}
+
+const { canonical } = Astro.props;
+const { locale, t } = translationsFor(Astro.currentLocale);
+const home = new URL('/', canonical).href;
+const websiteId = `${home}#website`;
+const applicationId = `${home}#application`;
+const pageId = `${canonical.href}#webpage`;
+const faqId = `${canonical.href}#faq`;
+
+const release = await latestRelease();
+const version = release?.version.replace(/^v/, '');
+
+/**
+ * Describes the real app without inventing ratings to qualify for a rich
+ * result. Both translations identify the same application and website.
+ */
+const application = {
+  '@type': 'SoftwareApplication',
+  '@id': applicationId,
+  name: 'Sotto',
+  description: t.meta.description,
+  url: home,
+  image: new URL(OG_IMAGE.path(locale), Astro.site).href,
+  applicationCategory: 'UtilitiesApplication',
+  applicationSubCategory: 'Speech recognition',
+  operatingSystem: ['Windows x64', 'macOS arm64 (Apple Silicon)'],
+  inLanguage: ['en', 'ru'],
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  license: LINKS.license,
+  sameAs: REPO,
+  softwareHelp: LINKS.docs,
+  downloadUrl: LINKS.releases,
+  author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.url },
+  ...(version ? { softwareVersion: version } : {}),
+  // The latest release is when the app last changed, not when it first shipped.
+  ...(release?.published ? { dateModified: release.published } : {}),
+  featureList: capabilities.map((id) => t.features.items[id].name),
+};
+
+/** The questions the page answers in its FAQ section, word for word. */
+const faq = {
+  '@type': 'FAQPage',
+  '@id': faqId,
+  url: faqId,
+  inLanguage: locale,
+  isPartOf: { '@id': pageId },
+  mainEntity: t.faq.items.map((item) => ({
+    '@type': 'Question',
+    '@id': `${canonical.href}#faq-${item.id}`,
+    url: `${canonical.href}#faq-${item.id}`,
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': websiteId,
+  name: 'Sotto',
+  url: home,
+  inLanguage: ['en', 'ru'],
+};
+const page = {
+  '@type': 'WebPage',
+  '@id': pageId,
+  url: canonical.href,
+  name: t.meta.title,
+  description: t.meta.description,
+  inLanguage: locale,
+  isPartOf: { '@id': websiteId },
+  mainEntity: { '@id': applicationId },
+  hasPart: { '@id': faqId },
+};
+const schema = { '@context': 'https://schema.org', '@graph': [website, page, application, faq] };
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />

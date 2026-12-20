@@ -1,0 +1,615 @@
+name: Rust CI
+
+# All changes enter main through pull requests. PRs, manual runs and calls from
+# Prepare Release (pinned to the release source commit) execute the full
+# checks; pushes to main only run Clippy and build the app and test
+# dependencies to warm the shared Cargo cache on all three operating systems.
+# Verified version-only release pushes already have a warm source cache.
+#
+# A PR cache belongs to refs/pull/N/merge and cannot serve other PRs. Only main
+# writes the Cargo cache so later PRs can restore it without filling storage
+# with per-PR copies. Keep preparation and cache keys shared between events.
+#
+# The expensive release build is not here; it lives in release.yml and hangs
+# off the tag. This pipeline is CPU-only, see the comment below.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    # Unlike the jobs below, this filter is safe here: required status checks
+    # apply to pull requests, and a push to main reports to nothing. A landing
+    # page merge has no dependencies to warm.
+    paths-ignore:
+      - 'site/**'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Exact source revision to check before release preparation
+        required: true
+        type: string
+
+# A push to a branch cancels that branch's previous, still-running run.
+# Otherwise every edit during review is paid for twice: the superseded run
+# would finish the whole three-OS matrix for an answer nobody needs.
+#
+# Runs on main are not cancelled. Their point is the cache they leave behind,
+# and two merges in quick succession would otherwise kill the first upload and
+# send the next pull request back to a cold build. A Prepare Release call is
+# grouped by its source commit and is not cancelled either.
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# Every job builds the CPU variant: the whisper.cpp GPU backends sit behind
+# the optional gpu-vulkan / gpu-metal features (see Cargo.toml), and without
+# them the runner needs no Vulkan SDK. Do not add the SDK install here — the
+# accelerator is covered by the release build, not by this pipeline.
+jobs:
+  # The landing page lives in site/ as a separate project with its own
+  # lockfile and its own build. Editing site copy cannot break Rust, and the
+  # three-OS matrix costs more than everything else combined, so the jobs
+  # below skip it.
+  #
+  # The filter sits on the jobs rather than the workflow: `paths-ignore` was a
+  # trap. Every required status check for main lives here, and a workflow that
+  # never starts reports none of its contexts at all, so a site-only pull
+  # request would hang forever on seven pending checks. A job skipped by `if:`
+  # is counted as successful instead.
+  #
+  # That is also why the condition below is `!= 'false'` inside `!cancelled()`:
+  # since a skip satisfies a required check, a failed gate would otherwise open
+  # the merge with no checks at all. Refusing to check takes an explicit
+  # `false`; silence does not.
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: github.event_name == 'push'
+        with:
+          node-version-file: .node-version
+
+      - name: Check release preparation
+        if: github.event_name == 'push'
+        id: preparation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BASE: ${{ github.event.before }}
+        run: node scripts/check-prepared-release.mjs
+
+      # PR filtering needs only the API; release pushes need their committed
+      # diff to prove the entire push contains only a version bump.
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREPARED_RELEASE: ${{ steps.preparation.outputs.prepared }}
+        run: |
+          set -uo pipefail
+          if [ "$PREPARED_RELEASE" = 'true' ]; then
+            echo 'Verified release version push — source CI already warmed the cache.'
+            echo 'app=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo 'Not a pull request — enabling application jobs for this event.'
+            echo 'app=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(gh api --paginate \
+            "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" \
+            --jq '.[].filename') || files=''
+          # An empty response means the list could not be fetched. This gate
+          # exists to save minutes, not to gate correctness: silence is read as
+          # "the app was touched", and the required checks run for real.
+          if printf '%s\n' "$files" | grep -qvE '^site/'; then
+            echo 'Changes outside site/ — checking everything.'
+            echo 'app=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'site/-only changes — skipping the application checks.'
+            echo 'app=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  security-audit:
+    name: Dependency security audit
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      # The steps live in a local action so the weekly run in
+      # security-audit.yml audits exactly what this required check audits.
+      - uses: ./.github/actions/dependency-audit
+
+  # ---------------------------------------------------------------
+  # Formatting only. Clippy moved into build-test, where it already ran for
+  # Windows and macOS. Keeping the Linux pass here meant standing up a whole
+  # second environment — apt dependencies, Node, pnpm, a `pnpm build` for
+  # `generate_context!()` and a cargo cache of its own — all of which
+  # build-test builds for ubuntu anyway. Do not move clippy back here.
+  #
+  # rustfmt does not expand macros, so it needs no `desktop/dist`, and the
+  # setup is down to the toolchain: this job should stay seconds long.
+  # ---------------------------------------------------------------
+  lint:
+    name: Cargo fmt (Linux)
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      # The version and components come from rust-toolchain.toml at the repo
+      # root — rustup reads it for any cargo invocation inside the repository
+      # and overrides whatever the action installed. Repeating them here would
+      # create a second place to forget on a bump.
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # stable branch as of 2026-09-03
+
+      - name: Format check
+        working-directory: desktop/src-tauri
+        run: cargo fmt --all -- --check
+
+  # ---------------------------------------------------------------
+  # Build + test on every target platform. This is a Windows-first
+  # app with a macOS port: previously CI only ran on Linux, so the
+  # entire `#[cfg(windows)]` / `#[cfg(target_os = "macos")]` surface
+  # (tray popup, WinAPI paste, overlay) was never compiled or tested
+  # in CI, and Windows-only runtime failures were invisible.
+  # ---------------------------------------------------------------
+  build-test:
+    name: ${{ github.event_name == 'push' && 'Build shared cache' || 'Build + test' }} (${{ matrix.os }})
+    needs: changes
+    # Expand the required per-OS check names on every PR. Site-only PRs use
+    # Ubuntu for each check and skip the application steps.
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.changes.outputs.app != 'false') }}
+    runs-on: ${{ needs.changes.outputs.app == 'false' && 'ubuntu-24.04' || matrix.os }}
+    # Allow time for the Clippy pass that runs before the build.
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - name: Report the required check for website-only changes
+        if: needs.changes.outputs.app == 'false'
+        run: echo 'site/-only changes — the application build is not needed.'
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.changes.outputs.app != 'false'
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      # The version comes from rust-toolchain.toml — see the lint job.
+      - name: Install Rust toolchain
+        if: needs.changes.outputs.app != 'false'
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # stable branch as of 2026-09-03
+
+      - name: Install Linux system dependencies
+        if: needs.changes.outputs.app != 'false' && runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            libglib2.0-dev \
+            xvfb xauth xdotool xclip x11-xkb-utils dbus-x11 python3-gi gir1.2-gtk-3.0 \
+            pulseaudio pulseaudio-utils libasound2-plugins \
+            libgtk-layer-shell-dev \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev \
+            pkg-config \
+            build-essential \
+            curl \
+            wget \
+            libasound2-dev \
+            libudev-dev \
+            libxdo-dev \
+            libxkbcommon-dev
+
+      - name: Cache cargo registry & target
+        if: needs.changes.outputs.app != 'false'
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6  # v2.9.2
+        with:
+          # The Windows setup is a separate crate with its own target directory;
+          # uncached, it compiled Tauri from scratch on every run. It is listed
+          # on every OS so the key stays shared: rust-cache never re-saves on an
+          # exact key match, so new kinds of artifacts (such as Clippy's) reach
+          # the cache only when the key changes.
+          workspaces: |
+            desktop/src-tauri -> target
+            desktop/setup/src-tauri -> target
+          key: ggml-baseline-${{ hashFiles('.cargo/config.toml', 'scripts/ggml-baseline.cmake', 'scripts/whisper-*.cmake', 'desktop/src-tauri/native/whisper/*') }}
+          cache-on-failure: false
+          # Only main writes (a Prepare Release call runs on main too and saves
+          # under the same key); see the note on the triggers above. A pull
+          # request that pushes several times now restores from main each time
+          # instead of from its own previous run, which is a full match unless
+          # it changed the lockfile and a prefix restore when it did.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Setup Node.js
+        if: needs.changes.outputs.app != 'false'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install pnpm
+        if: needs.changes.outputs.app != 'false'
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 11.9.0
+
+      - name: Install frontend deps
+        if: needs.changes.outputs.app != 'false'
+        working-directory: desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend (produces desktop/dist for Tauri macro)
+        if: needs.changes.outputs.app != 'false'
+        working-directory: desktop
+        run: pnpm build
+
+      - name: Build Windows setup frontend
+        if: needs.changes.outputs.app != 'false' && runner.os == 'Windows'
+        working-directory: desktop
+        run: pnpm setup:build
+
+      - name: Check Windows setup
+        if: needs.changes.outputs.app != 'false' && runner.os == 'Windows'
+        working-directory: desktop/setup/src-tauri
+        shell: bash
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+      - name: Windows packaging regressions
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'Windows'
+        run: node --test scripts/build-portable.test.mjs scripts/build-windows-installer.test.mjs scripts/build-setup.test.mjs scripts/finalize-windows-updater.test.mjs
+
+      - name: Compile Windows installer and test native options
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'Windows'
+        run: node scripts/test-nsis-bundle.mjs
+
+      # The release builds its disk image with dmgbuild only on a tag, so
+      # exercise the same script headlessly with a signed synthetic bundle.
+      - name: macOS disk image layout
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'macOS'
+        run: |
+          set -eu
+          python3 -m venv "$RUNNER_TEMP/dmg-bootstrap"
+          "$RUNNER_TEMP/dmg-bootstrap/bin/pip" install uv==0.13.5
+          export PATH="$RUNNER_TEMP/dmg-bootstrap/bin:$PATH"
+          uv run --locked --project scripts/macos-dmg python scripts/macos-dmg/test_dmg.py
+
+      # `sherpa-onnx-sys` downloads the native archive itself and does not
+      # verify its hash. Download and check it here, then hand the build script
+      # a ready directory through SHERPA_ONNX_LIB_DIR so it never touches the
+      # network.
+      - name: Download and verify the sherpa native runtime (Windows)
+        if: needs.changes.outputs.app != 'false' && runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/fetch-sherpa-runtime.ps1 -Target win-x64-shared
+
+      - name: Download and verify the sherpa native runtime (macOS)
+        if: needs.changes.outputs.app != 'false' && runner.os == 'macOS'
+        run: sh scripts/fetch-sherpa-runtime.sh osx-arm64-static
+
+      - name: Download and verify the Sherpa native runtime (Linux)
+        if: needs.changes.outputs.app != 'false' && runner.os == 'Linux'
+        run: sh scripts/fetch-sherpa-runtime.sh linux-x64-shared
+
+      # `tauri.windows.conf.json` declares `.tauri-native/windows/x64/*.dll`
+      # as a resource, and the build script fails when that glob matches
+      # nothing. Those DLLs are staged by `prepare-native-libs.ps1`, but it
+      # hangs off `beforeBundleCommand`, so it only runs under `tauri build` —
+      # under a plain `cargo build` the directory does not exist at all. On a
+      # developer machine it survives from the previous build; on a clean
+      # runner it does not.
+      #
+      # The script takes the DLLs from `target/[<triple>/]<profile>`, where the
+      # `sherpa-onnx-sys` build script puts them, so build that crate first.
+      # On its own, not the whole graph: a full `cargo build` is precisely the
+      # step that fails when the DLLs are not staged.
+      - name: Stage the sherpa native runtime (Windows)
+        if: needs.changes.outputs.app != 'false' && runner.os == 'Windows'
+        shell: pwsh
+        working-directory: desktop/src-tauri
+        env:
+          # Profile for the script: both commands below run in debug.
+          TAURI_ENV_DEBUG: "true"
+        run: |
+          cargo build --locked -p sherpa-onnx-sys
+          # On a warm-cache run that is not enough. Before saving, rust-cache
+          # prunes everything from the root of `target/<profile>` that is not a
+          # dependency artifact, and the DLLs staged by the script are caught by
+          # that, while the crate's `.fingerprint` survives. Cargo therefore
+          # considers the build script already run and does not rerun it — the
+          # files are gone, yet as far as cargo is concerned there is nothing to
+          # build. Clean exactly that one crate: the build script then runs
+          # again, which takes about ten seconds because there is nothing left
+          # to download.
+          if (-not (Test-Path 'target/debug/sherpa-onnx-c-api.dll')) {
+            cargo clean -p sherpa-onnx-sys
+            cargo build --locked -p sherpa-onnx-sys
+          }
+          powershell -NoProfile -ExecutionPolicy Bypass -File prepare-native-libs.ps1
+
+      # Clippy on all three operating systems, Linux included. The Linux pass
+      # used to live in a separate lint job that stood up its own environment
+      # for it — apt dependencies, Node, pnpm, a frontend build and its own
+      # cargo cache — even though this job builds exactly that for ubuntu
+      # anyway.
+      #
+      # Pushes to main run it too, for the cache rather than the verdict: Clippy
+      # checks dependencies in a mode `cargo build` and `cargo test` do not
+      # produce. Without its artifacts in the shared cache, every pull request
+      # re-checked 350–440 dependency crates (about three minutes on Windows,
+      # the slowest leg) instead of only the application crate. On a push a lint
+      # failure must not fail the job: `cache-on-failure: false` would then
+      # discard the whole warm-up. Pull requests still enforce the verdict.
+      #
+      # `--all-targets` is load-bearing, not cosmetic: it pulls in the
+      # benchmarks, which neither `cargo build` nor `cargo test` compiles, so
+      # they rot silently — and once did (f28dd7b, "the bench compiles again
+      # after model_id was added"). They used to be guarded by a separate
+      # `cargo bench --no-run` step, but that did a full opt-level 3 build and
+      # cost 16 minutes out of 23, catching nothing beyond clippy except
+      # codegen and link failures. Do not drop `--all-targets`.
+      - name: Clippy (deny warnings)
+        if: needs.changes.outputs.app != 'false'
+        continue-on-error: ${{ github.event_name == 'push' }}
+        working-directory: desktop/src-tauri
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Build
+        if: needs.changes.outputs.app != 'false'
+        working-directory: desktop/src-tauri
+        run: cargo build --locked --verbose
+
+      - name: Build and run the standalone CLI
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push'
+        working-directory: desktop
+        shell: bash
+        run: |
+          pnpm build:cli
+          ./src-tauri/target/debug/bin/sotto --version
+
+      - name: Verify the CLI in the macOS app
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'macOS'
+        working-directory: desktop
+        run: |
+          pnpm exec tauri bundle --debug --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          app=src-tauri/target/debug/bundle/macos/Sotto.app
+          codesign --verify --deep --strict "$app"
+          "$app/Contents/Helpers/sotto" --version
+
+      - name: Verify compiled Whisper CPU baseline
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push'
+        run: node scripts/check-ggml-baseline.mjs desktop/src-tauri/target
+
+      - name: Test model benchmark arguments
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push'
+        working-directory: desktop/src-tauri
+        run: cargo test --locked --example model_benchmark
+
+      - name: Test
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push'
+        working-directory: desktop/src-tauri
+        run: cargo test --locked --workspace --verbose
+
+      # Include dev-dependencies in the shared cache without running tests or
+      # downloading speech models again after the PR has passed.
+      - name: Build test dependencies for shared cache
+        if: needs.changes.outputs.app != 'false' && github.event_name == 'push'
+        working-directory: desktop/src-tauri
+        run: cargo test --locked --workspace --no-run
+
+      - name: Exercise Linux capture and X11 paste in an isolated session
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'Linux'
+        working-directory: desktop/src-tauri
+        run: |
+          binary=$(cargo test --locked --lib --no-run --message-format=json | jq -r 'select(.target.name == "sotto_lib" and .executable != null) | .executable')
+          bash ../../scripts/check-linux-input.sh "$binary"
+
+      - name: Check embedded macOS native runtime
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'macOS'
+        run: |
+          sh scripts/check-macos-native-libs.sh desktop/src-tauri/target/debug/Sotto
+          sh scripts/check-macos-native-libs.sh desktop/src-tauri/target/debug/libsotto-gigaam-runtime.dylib
+
+      - name: Whisper download and speech inference smoke test
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push'
+        working-directory: desktop/src-tauri
+        run: cargo test --locked --test test_whisper_engine -- --ignored --nocapture
+
+      - name: Sherpa download and inference smoke test
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push'
+        working-directory: desktop/src-tauri
+        run: cargo test --locked --test test_sherpa_runtime -- --ignored --nocapture
+
+      - name: Decode speech through the Linux GigaAM adapter
+        if: needs.changes.outputs.app != 'false' && github.event_name != 'push' && runner.os == 'Linux'
+        working-directory: desktop/src-tauri
+        env:
+          SOTTO_TEST_CATALOG_MODEL: gigaam-multilingual-v2
+        run: cargo test --locked --test test_catalog_expansion -- --ignored --nocapture
+
+  frontend-test:
+    name: TypeScript typecheck + build
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 11.9.0
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('desktop/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Install
+        working-directory: desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        working-directory: desktop
+        run: npx tsc --noEmit
+
+      - name: Lint (rules of hooks)
+        working-directory: desktop
+        run: pnpm lint
+
+      # The Playwright harness has its own tsconfig: it lives outside
+      # desktop/src and the run above does not cover it. Without this step a
+      # change to the bridge types would break the mocks silently, surfacing
+      # only when a UI test fails and the cause is no longer visible.
+      - name: Typecheck UI test harness
+        working-directory: desktop
+        run: npx tsc --noEmit -p ../tests/ui/tsconfig.json
+
+      - name: Translation coverage
+        working-directory: desktop
+        run: pnpm i18n:check
+
+      - name: Unit tests (Vitest)
+        working-directory: desktop
+        run: pnpm test
+
+      - name: Build
+        working-directory: desktop
+        run: pnpm build
+
+      - name: Build and check setup frontend
+        working-directory: desktop
+        run: |
+          pnpm setup:build
+          pnpm setup:check
+
+      # Initial window payload budget. Vite's 500 KB warning does not fail the
+      # build, so the weight creeps up unnoticed; here it can only grow
+      # together with a deliberately raised threshold.
+      - name: Bundle size budget
+        working-directory: desktop
+        run: pnpm bundle:check
+
+  # Static gate: no `sidecar_invoke` left in the frontend.
+  # Catches regressions if a new caller reintroduces the legacy
+  # Python sidecar RPC.
+  static-gate:
+    name: Static gate — no sidecar_invoke / Python runtime
+    needs: changes
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Release version regression tests
+        run: node --test scripts/release-version.test.mjs scripts/check-release-changes.test.mjs scripts/check-prepared-release.test.mjs scripts/check-merged-pull-request.test.mjs
+
+      - name: CPU baseline regression tests
+        run: node --test scripts/check-ggml-baseline.test.mjs
+
+      - name: Native dependency inventory regressions
+        run: node --test scripts/generate-native-inventory.test.mjs
+
+      - name: Speech evaluation tool regressions
+        run: python3 -m unittest discover -s scripts -p '*speech_eval*.py'
+
+      - name: Application version consistency
+        run: sh scripts/check-version.sh
+
+      # Pin actions to immutable commits so tag moves cannot change CI code.
+      - name: Every GitHub Action is pinned to a commit SHA
+        run: |
+          # Pinned means either a full SHA or a workflow from this same
+          # repository (`./…`), which has no third-party owner who could swap
+          # anything out.
+          ok='uses: *(\./|[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+@[0-9a-f]{40}( |$))'
+          floating=$(grep -rnE '^ *-? *uses:' .github/workflows/ .github/actions/ | grep -vE "$ok" || true)
+          if [ -n "$floating" ]; then
+            echo "::error::These actions are not pinned to a full commit SHA:"
+            echo "$floating"
+            echo "See docs/development.md → Pinned GitHub Actions"
+            exit 1
+          fi
+
+      - name: No sidecar_invoke in frontend
+        run: |
+          if grep -rn "sidecar_invoke" desktop/src/; then
+            echo "::error::sidecar_invoke must not appear in the frontend"
+            exit 1
+          fi
+
+      - name: No Python runtime files
+        run: |
+          # Use `git ls-files` (not `find`) for path-aware gating.
+          # `find -path` syntax for excluding dirs is brittle across
+          # GNU find versions. We only flag Python files that the
+          # repo ACTUALLY tracks within three path segments (`a/b/c.py`).
+          # Allow Python helpers in `scripts/` and browser tests in
+          # `tests/ui/`; neither is part of the application runtime.
+          leaked=$(git ls-files -z -- '*.py' \
+              | tr '\0' '\n' \
+              | awk -F/ 'NF<=3 && $1!="scripts" && !($1=="tests" && $2=="ui")' )
+          if [ -n "$leaked" ]; then
+            echo "::error::Python runtime files leaked into the repo root:"
+            echo "$leaked"
+            exit 1
+          fi
+          if [ -d venv ]; then
+            echo "::error::venv/ leaked into the repo root"
+            exit 1
+          fi

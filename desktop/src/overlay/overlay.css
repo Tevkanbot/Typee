@@ -1,0 +1,207 @@
+.overlay, .overlay *, .overlay ::before, .overlay ::after { box-sizing: border-box; }
+.overlay {
+  --overlay-surface: rgba(15, 17, 22, 0.97);
+  --overlay-shell-top: rgba(142, 64, 43, 0.82);
+  --overlay-shell-bottom: rgba(80, 38, 29, 0.90);
+  --overlay-edge: #ff9a6c;
+  --overlay-wave-top: #ffc27a;
+  --overlay-wave-mid: #ff8a3d;
+  --overlay-wave-bottom: #ff6a2c;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  letter-spacing: 0;
+}
+/* One corner radius per size, whatever the shell holds: the pill that opens
+   into the streaming card and the glow card keep the curve of the pill's own
+   ends instead of each state picking another one. The bead stays a circle. */
+.overlay { --overlay-radius: 28px; }
+.overlay[data-size="s"] { --overlay-radius: 26px; }
+.overlay[data-size="l"] { --overlay-radius: 32px; }
+.overlay-shell {
+  width: 100%;
+  max-width: 552px;
+  height: 56px;
+  border-radius: var(--overlay-radius);
+  /* The shell mounts with each dictation, so the entrance plays every time.
+     The exit stays under the native LEAVE_DURATION (220 ms, overlay.rs). */
+  transform-origin: 50% 100%;
+  animation: overlay-enter 320ms cubic-bezier(.16, 1, .3, 1) backwards;
+  transition: opacity 180ms cubic-bezier(.4, 0, 1, 1), transform 180ms cubic-bezier(.4, 0, 1, 1);
+}
+.overlay[data-leaving] .overlay-shell { opacity: 0; transform: translateY(6px) scale(.94); }
+.overlay-surface {
+  --overlay-energy: 0.25;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  background: var(--overlay-surface);
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.overlay-surface::before, .overlay-glow {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.overlay-surface::before {
+  background: radial-gradient(circle at 48% 50%, var(--overlay-wave-mid), transparent 68%);
+  opacity: calc(0.03 + var(--overlay-energy) * 0.14);
+}
+.overlay-glow {
+  box-shadow: 0 0 calc(5px + var(--overlay-energy) * 12px) var(--overlay-wave-mid) inset;
+  opacity: calc(0.06 + var(--overlay-energy) * 0.22);
+}
+.overlay-row { position: relative; display: grid; grid-template-columns: 62px 1fr 30px; align-items: center; column-gap: 8px; }
+.overlay-detail { min-width: 0; }
+.overlay-timer { justify-self: start; height: 34px; min-width: 58px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--overlay-wave-mid) 14%, transparent); color: var(--overlay-wave-mid); display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.overlay-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--overlay-wave-mid); flex: 0 0 auto; }
+.overlay-timer[data-limit] { color: var(--warn); background: var(--warn-soft); }
+.overlay-timer[data-limit] .overlay-dot { background: var(--warn); }
+.overlay-close { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(255,255,255,0.08); color: var(--overlay-edge); display: grid; place-items: center; cursor: pointer; opacity: 0; transition: opacity 120ms ease; }
+.overlay-close:disabled { cursor: default; }
+.overlay[data-hovered="true"] .overlay-close,
+.overlay-close:focus-visible { opacity: 1; }
+.overlay[data-hovered="true"] .overlay-close:disabled,
+.overlay-close:focus-visible:disabled { opacity: 0.55; }
+.overlay-close:focus-visible { outline: 2px solid var(--overlay-edge); outline-offset: 2px; }
+.overlay[data-state="recording"] .overlay-close { color: rgba(255,255,255,0.84); }
+/* The inserted note is gone in a moment by itself: there is nothing to cancel or close. */
+.overlay[data-state="pasted"] .overlay-close { visibility: hidden; }
+.overlay[data-state="error"] .overlay-close { color: var(--err); }
+.overlay-text, .overlay-result > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.overlay-text { font: 600 14px/1.2 var(--font-sans); color: var(--ink-dim); }
+.overlay-result { display: grid; gap: 2px; min-width: 0; }
+.overlay-result > div:first-child { font: 700 12px/1.1 var(--font-sans); color: var(--ok); }
+.overlay-result > div:last-child { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 600 10px/1.1 var(--font-sans); color: var(--warn); }
+/* The late-answer note: one line and two actions, drawn like the close
+   button so the pill does not grow a second control style. */
+.overlay-late { display: grid; gap: 4px; min-width: 0; }
+.overlay-late .overlay-text { font-size: 12px; }
+.overlay-late__actions { display: flex; gap: 6px; }
+/* The pill centres its one line; the buttons follow it. */
+.overlay-detail .overlay-late { justify-items: center; }
+.overlay-late__action { appearance: none; border: 0; border-radius: 999px; padding: 2px 9px; background: rgba(255,255,255,0.08); color: var(--overlay-edge); font: 600 11px/1.4 var(--font-sans); cursor: pointer; white-space: nowrap; }
+.overlay-late__action:hover:not(:disabled) { background: rgba(255,255,255,0.14); }
+.overlay-late__action:focus-visible { outline: 2px solid var(--overlay-edge); outline-offset: 2px; }
+.overlay-late__action:disabled { cursor: default; opacity: 0.55; }
+/* Bar width and gap are the pitch OverlayWaveform.tsx counts the bars by.
+   Height carries no transition: readings arrive every ~33 ms, so an eased
+   bar never reached one before the next replaced it and the wave smeared
+   instead of holding its shape as it travelled. */
+.overlay-waveform { display: flex; align-items: center; justify-content: center; gap: 3px; height: 28px; }
+.overlay-waveform > span { position: relative; width: 3px; height: 5px; border-radius: 4px; background: rgba(255,255,255,0.13); opacity: 0.66; transition: background 120ms ease, opacity 120ms ease; }
+.overlay-waveform > span[data-active="true"] { background: linear-gradient(180deg, var(--overlay-wave-top), var(--overlay-wave-mid) 55%, var(--overlay-wave-bottom)); opacity: 1; }
+.overlay-waveform > span[data-active="true"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 var(--bar-glow) var(--overlay-wave-mid); opacity: var(--bar-glow-opacity); }
+.overlay-progress { display: flex; align-items: center; gap: 10px; }
+.overlay-progress > span { font: 500 11px/1 var(--font-sans); color: var(--ink-dim); white-space: nowrap; }
+.overlay[data-layout="streaming"] .overlay-shell { max-width: 592px; height: 142px; }
+.overlay[data-layout="streaming"] .overlay-surface { gap: 8px; padding: 9px 11px; }
+.overlay[data-layout="streaming"] .overlay-row { display: flex; gap: 10px; }
+.overlay[data-layout="streaming"] .overlay-detail { flex: 1; }
+.overlay-preview { position: relative; flex: 1; min-height: 0; overflow: hidden; word-break: break-word; font: 500 14px/1.45 var(--font-sans); color: var(--ink); opacity: 0.96; text-align: left; }
+.overlay-preview-empty { display: flex; align-items: center; font: 500 12px/1.3 var(--font-sans); color: var(--ink-dim); opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .overlay-waveform > span { transition: none; }
+}
+
+/* Layout dimensions mirror the logical sizes in overlay_preferences.rs. */
+.overlay { --overlay-ring-radius: 20px; }
+.overlay-shell { position: relative; overflow: hidden; }
+.overlay-surface { z-index: 1; }
+.overlay-timer-slot { overflow: hidden; }
+.overlay-row { transition: grid-template-columns 200ms ease; }
+.overlay:not([data-state="recording"]) .overlay-row,
+.overlay[data-timer="off"] .overlay-row { grid-template-columns: 0 1fr 30px; column-gap: 4px; }
+.overlay[data-state="error"] .overlay-text { color: var(--err); }
+.overlay-counter { animation: overlay-counter-in 200ms ease both; font-variant-numeric: tabular-nums; }
+.overlay[data-size="s"] .overlay-shell { height: 52px; }
+.overlay[data-size="l"] .overlay-shell { height: 64px; }
+.overlay[data-size="s"] .overlay-text { font-size: 13px; }
+.overlay[data-size="l"] .overlay-text { font-size: 16px; }
+.overlay[data-size="l"] .overlay-progress > span { font-size: 13px; }
+.overlay[data-size="l"] .overlay-surface { padding-inline: 12px; }
+.overlay[data-layout="streaming"][data-size="s"] .overlay-shell { max-width: 512px; height: 130px; }
+.overlay[data-layout="streaming"][data-size="l"] .overlay-shell { max-width: 672px; height: 166px; }
+.overlay[data-layout="streaming"][data-size="s"] .overlay-preview { font-size: 13px; }
+.overlay[data-layout="streaming"][data-size="l"] .overlay-preview { font-size: 16px; }
+.overlay[data-layout="glow"] .overlay-shell { max-width: 400px; height: 104px; }
+.overlay[data-layout="glow"] .overlay-surface { padding: 10px 12px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.overlay[data-layout="glow"] .overlay-surface::before,
+.overlay[data-layout="glow"] .overlay-glow { display: none; }
+.overlay[data-layout="glow"][data-size="s"] .overlay-shell { max-width: 360px; height: 92px; }
+.overlay[data-layout="glow"][data-size="l"] .overlay-shell { max-width: 440px; height: 116px; }
+.overlay-composer-body { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; }
+.overlay-composer-body .overlay-preview { font: 500 14px/1.35 var(--font-sans); }
+.overlay-composer-body .overlay-preview-empty { align-items: flex-start; padding-top: 2px; }
+.overlay-composer-body .overlay-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.overlay[data-layout="glow"]:not([data-state="recording"]) .overlay-composer-body {
+  position: absolute; inset: 0; align-items: center; justify-content: center;
+  padding: 12px 44px; text-align: center;
+}
+.overlay[data-layout="glow"]:not([data-state="recording"]) .overlay-progress { justify-content: center; }
+.overlay[data-layout="glow"]:not([data-state="recording"]) .overlay-text,
+.overlay[data-layout="glow"]:not([data-state="recording"]) .overlay-result { text-align: center; }
+.overlay-composer-bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.overlay[data-layout="glow"] .overlay-composer-bar { margin-top: auto; }
+.overlay-beam {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0;
+}
+.overlay[data-layout="bead"] .overlay-shell { width: 64px; height: 64px; }
+.overlay[data-layout="bead"] :is(.overlay-shell, .overlay-surface) { border-radius: 50%; }
+.overlay[data-layout="bead"][data-size="s"] { --overlay-ring-radius: 16px; }
+.overlay[data-layout="bead"][data-size="s"] .overlay-shell { width: 56px; height: 56px; }
+.overlay[data-layout="bead"][data-size="l"] { --overlay-ring-radius: 24px; }
+.overlay[data-layout="bead"][data-size="l"] .overlay-shell { width: 72px; height: 72px; }
+.overlay[data-layout="bead"] .overlay-surface { padding: 0; }
+.overlay[data-layout="bead"] .overlay-row { display: grid; place-items: center; grid-template-columns: 1fr; width: 100%; height: 100%; }
+.overlay[data-layout="bead"] .overlay-detail { position: absolute; inset: 0; }
+.overlay-waveform--circular { position: absolute; inset: 0; height: auto; }
+.overlay-waveform--circular > span { position: absolute; left: 50%; top: 50%; width: 2px; height: 3px; }
+.overlay[data-layout="bead"] .overlay-close { position: relative; z-index: 2; }
+.overlay-bead-status { position: absolute; inset: 5px; border: 2px solid var(--overlay-edge); border-radius: 50%; opacity: 0.4; }
+.overlay[data-state="pasted"] .overlay-bead-status { border-color: var(--ok); opacity: 1; }
+.overlay[data-state="pasted"] .overlay-bead-status::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--ok); }
+.overlay[data-layout="bead"][data-hovered="true"] .overlay-bead-status::after,
+.overlay[data-layout="bead"]:focus-within .overlay-bead-status::after { opacity: 0; }
+@keyframes overlay-counter-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes overlay-enter { from { opacity: 0; transform: translateY(6px) scale(.94); } }
+@media (prefers-reduced-motion: reduce) {
+  .overlay-row, .overlay-close, .overlay-shell { transition: none !important; }
+  .overlay-counter, .overlay-shell { animation: none !important; }
+}
+
+/* Equal side slots keep status text centred independently of the cancel button. */
+.overlay[data-layout="compact"]:not([data-state="recording"]) .overlay-row { grid-template-columns: 30px 1fr 30px; }
+.overlay[data-layout="compact"]:not([data-state="recording"]) .overlay-progress { justify-content: center; }
+.overlay[data-layout="compact"]:not([data-state="recording"]) .overlay-text,
+.overlay[data-layout="compact"]:not([data-state="recording"]) .overlay-result > div { text-align: center; }
+
+/* Spread the voice bars across the space actually available to the pill. */
+.overlay[data-layout="compact"][data-state="recording"] .overlay-row {
+  --timer-slot: 70px;
+  grid-template-columns: var(--timer-slot) minmax(0, 1fr) 0;
+  column-gap: 0;
+}
+.overlay[data-layout="compact"][data-state="recording"][data-timer="off"] .overlay-row { --timer-slot: 0px; }
+.overlay[data-layout="compact"][data-state="recording"] .overlay-close { position: absolute; right: 0; z-index: 2; }
+.overlay[data-layout="compact"] .overlay-waveform { justify-content: space-between; }
+
+/* Dot matrix. A row fills its region's height; a square has a fixed size. */
+.overlay-matrix { display: block; flex: 0 0 auto; }
+.overlay-matrix--row { width: 100%; min-width: 0; height: 100%; min-height: 20px; }
+.overlay-scene-fallback { display: flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; padding: 4px; border-radius: 12px; background: var(--overlay-surface); color: var(--overlay-edge); }
+.overlay-scene-fallback > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.overlay-scene-fallback > .overlay-close { opacity: 1; flex: 0 0 28px; }

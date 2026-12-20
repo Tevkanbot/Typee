@@ -1,0 +1,24 @@
+---
+/**
+ * The product name as a wordmark.
+ * With `href` it is the home link, whose accessible name starts with the
+ * visible word so voice control can target what it sees; without, it is
+ * decoration.
+ */
+interface Props {
+  href?: string;
+  label?: string;
+}
+
+const { href, label } = Astro.props;
+---
+
+{href ? (
+  <a class="brand" href={href}>
+    <span>Sotto</span>{label && <span class="sr-only">, {label}</span>}
+  </a>
+) : (
+  <span class="brand" aria-hidden="true">
+    <span>Sotto</span>
+  </span>
+)}

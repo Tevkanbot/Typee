@@ -1,0 +1,121 @@
+{
+  "ai-babai/gigaam-v4-onnx": {
+    "upstream": "ai-sage/GigaAM-v4; ONNX export by ai-babai",
+    "declaredLicense": "MIT; Apache-2.0 for identified encoder/export components",
+    "evidence": ["https://huggingface.co/ai-sage/GigaAM-v4", "https://huggingface.co/ai-babai/gigaam-v4-onnx/tree/v0.2.0"],
+    "status_en": "Export tag and notices identified. Preserve MIT, applicable Apache-2.0 and NOTICE; review the precise exported components before redistribution.",
+    "status_ru": "Определены тег экспорта и уведомления. Сохранять MIT, применимые Apache-2.0 и NOTICE; перед распространением проверить отдельные экспортированные компоненты."
+  },
+  "ai-babai/gigaam-multilingual-v2-onnx": {
+    "upstream": "GigaAM Multilingual v2; ONNX export by ai-babai",
+    "declaredLicense": "MIT; additional Apache-2.0 encoder terms stated by exporter",
+    "evidence": ["https://huggingface.co/ai-babai/gigaam-multilingual-v2-onnx"],
+    "status_en": "Exporter declaration reviewed; exact revision's full notices and conversion rights require confirmation.",
+    "status_ru": "Изучено заявление экспортёра; необходимо подтвердить полный комплект уведомлений конкретной ревизии и права на конвертацию."
+  },
+  "csukuangfj/sherpa-onnx-nemo-ctc-punct-giga-am-v3-russian-2025-12-16": {
+    "upstream": "GigaAM / salute-developers; Sherpa ONNX export",
+    "declaredLicense": "MIT",
+    "evidence": ["https://github.com/salute-developers/GigaAM/blob/main/LICENSE", "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-ctc-punct-giga-am-v3-russian-2025-12-16"],
+    "status_en": "Upstream license identified; verify individual graph/token files and attribution before redistribution.",
+    "status_ru": "Определена исходная лицензия; перед распространением проверить отдельные графы, токены и атрибуцию."
+  },
+  "fussraider/GigaAM-Multilingual-sherpa-onnx-ctc": {
+    "upstream": "ai-sage/GigaAM-Multilingual; ONNX export by fussraider",
+    "declaredLicense": "MIT",
+    "evidence": ["https://huggingface.co/ai-sage/GigaAM-Multilingual", "https://huggingface.co/fussraider/GigaAM-Multilingual-sherpa-onnx-ctc"],
+    "status_en": "Source and exporter cards reviewed; preserve applicable MIT and verify file provenance for redistribution.",
+    "status_ru": "Изучены исходная карточка и карточка экспортёра; сохранять применимые MIT и проверять происхождение файлов при распространении."
+  },
+  "csukuangfj/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+    "upstream": "Meta / facebook/omniASR-CTC-300M; Sherpa ONNX export",
+    "declaredLicense": "Apache-2.0 model/code; CC BY 4.0 dataset separately",
+    "evidence": ["https://huggingface.co/facebook/omniASR-CTC-300M"],
+    "status_en": "Upstream model declaration reviewed; confirm exporter and tokenizer terms. Dataset permission is separate.",
+    "status_ru": "Изучены условия исходной модели; подтвердить условия экспортёра и токенизатора. Условия датасета отдельные."
+  },
+  "csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+    "upstream": "NVIDIA Nemotron 3.5 ASR Streaming; Sherpa ONNX export",
+    "declaredLicense": "OpenMDW-1.1",
+    "evidence": ["https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b", "https://openmdw.ai/license/1-1/"],
+    "status_en": "Upstream terms identified; verify export revision, original license and notices before redistribution.",
+    "status_ru": "Определены исходные условия; перед распространением проверить ревизию экспорта, оригинальную лицензию и уведомления."
+  },
+  "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+    "upstream": "NVIDIA Parakeet TDT 0.6B v3; Sherpa ONNX export",
+    "declaredLicense": "CC BY 4.0",
+    "evidence": ["https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3", "https://creativecommons.org/licenses/by/4.0/legalcode.en"],
+    "status_en": "Original model declaration reviewed; preserve attribution, license and modification/quantization notices. Exact exporter chain pending.",
+    "status_ru": "Изучено заявление исходной модели; сохранять атрибуцию, лицензию и сведения об изменениях/квантизации. Цепочка экспортёра требует проверки."
+  },
+  "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8": {
+    "upstream": "NVIDIA Parakeet TDT 0.6B v2; Sherpa ONNX export",
+    "declaredLicense": "CC BY 4.0",
+    "evidence": ["https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2", "https://creativecommons.org/licenses/by/4.0/legalcode.en"],
+    "status_en": "Original model declaration reviewed; preserve attribution, license and modification notices. Exact exporter chain pending.",
+    "status_ru": "Изучено заявление исходной модели; сохранять атрибуцию, лицензию и сведения об изменениях. Цепочка экспортёра требует проверки."
+  },
+  "csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8": {
+    "upstream": "NVIDIA Canary 180M Flash; Sherpa ONNX export",
+    "declaredLicense": "CC BY 4.0",
+    "evidence": ["https://huggingface.co/nvidia/canary-180m-flash", "https://creativecommons.org/licenses/by/4.0/legalcode.en"],
+    "status_en": "Original model declaration reviewed; preserve attribution and modification notices, verify export rights.",
+    "status_ru": "Изучено заявление исходной модели; сохранять атрибуцию и сведения об изменениях, проверить права на экспорт."
+  },
+  "mldecode/parakeet-ultra-onnx-int8": {
+    "upstream": "Moondream / NVIDIA Parakeet Ultra; mldecode ONNX quantization",
+    "declaredLicense": "CC BY 4.0",
+    "evidence": ["https://huggingface.co/moondream/parakeet-ultra", "https://huggingface.co/mldecode/parakeet-ultra-onnx-int8", "https://creativecommons.org/licenses/by/4.0/legalcode.en"],
+    "status_en": "Source and exporter cards reviewed. Preserve attribution, license and conversion notices; check precise revision before redistribution.",
+    "status_ru": "Изучены исходная карточка и карточка экспортёра. Сохранять атрибуцию, лицензию и сведения о конвертации; перед распространением проверить точную ревизию."
+  },
+  "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-streaming-1120ms": {
+    "upstream": "NVIDIA Parakeet Unified EN; Sherpa ONNX export",
+    "declaredLicense": "NVIDIA Open Model License Agreement",
+    "evidence": ["https://huggingface.co/nvidia/parakeet-unified-en-0.6b", "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/"],
+    "status_en": "Source terms identified; exporter revision and applicable notices remain unverified.",
+    "status_ru": "Определены исходные условия; ревизия экспортёра и применимые уведомления требуют проверки."
+  },
+  "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17": {
+    "upstream": "FunAudioLLM / SenseVoiceSmall; Sherpa ONNX export",
+    "declaredLicense": "FunASR Model Open Source License Agreement v1.1 (upstream declaration; exact artifact terms pending)",
+    "evidence": ["https://huggingface.co/FunAudioLLM/SenseVoiceSmall", "https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE", "https://github.com/QwenAudio/SenseVoice/issues/287"],
+    "status_en": "Commercial redistribution of this exact export is not cleared; confirm version, exporter authority, attribution and model-name obligations. A maintainer comment is not an independent rights grant.",
+    "status_ru": "Коммерческое распространение конкретного экспорта не подтверждено; проверить версию, полномочия экспортёра, атрибуцию и требования к названию модели. Комментарий участника проекта не является самостоятельным предоставлением прав."
+  },
+  "csukuangfj/sherpa-onnx-moonshine-base-en-int8": {
+    "upstream": "Moonshine AI / Moonshine Base; Sherpa ONNX export",
+    "declaredLicense": "MIT",
+    "evidence": ["https://huggingface.co/moonshine-ai/moonshine-base", "https://huggingface.co/csukuangfj/sherpa-onnx-moonshine-base-en-int8"],
+    "status_en": "Base model declaration reviewed; newer versions may differ. Verify exact export and license notices.",
+    "status_ru": "Изучено заявление модели Base; более новые версии могут иметь иные условия. Проверить конкретный экспорт и уведомления."
+  },
+  "csukuangfj/sherpa-onnx-zipformer-ru-int8-2025-04-20": {
+    "upstream": "AlphaCep / Vosk Russian; Sherpa ONNX export",
+    "declaredLicense": "Apache-2.0",
+    "evidence": ["https://huggingface.co/alphacep/vosk-model-ru", "https://www.apache.org/licenses/LICENSE-2.0"],
+    "status_en": "Source declaration reviewed; confirm exporter authority, precise graph files and NOTICE.",
+    "status_ru": "Изучено заявление источника; подтвердить полномочия экспортёра, точные графы и NOTICE."
+  },
+  "csukuangfj/sherpa-onnx-streaming-zipformer-small-ru-vosk-int8-2025-08-16": {
+    "upstream": "AlphaCep / Vosk Small Streaming Russian; Sherpa ONNX export",
+    "declaredLicense": "Apache-2.0",
+    "evidence": ["https://huggingface.co/alphacep/vosk-model-small-streaming-ru", "https://www.apache.org/licenses/LICENSE-2.0"],
+    "status_en": "Source declaration reviewed; confirm exporter authority, precise files and NOTICE.",
+    "status_ru": "Изучено заявление источника; подтвердить полномочия экспортёра, точные файлы и NOTICE."
+  },
+  "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25": {
+    "upstream": "Qwen / Qwen3-ASR-0.6B; Sherpa ONNX export",
+    "declaredLicense": "Apache-2.0",
+    "evidence": ["https://huggingface.co/Qwen/Qwen3-ASR-0.6B", "https://www.apache.org/licenses/LICENSE-2.0"],
+    "status_en": "Source model declared Apache-2.0; verify exact exported graph and tokenizer rights and notices.",
+    "status_ru": "Для исходной модели заявлена Apache-2.0; подтвердить права на конкретные графы, токенизатор и уведомления."
+  },
+  "ggerganov/whisper.cpp": {
+    "upstream": "OpenAI Whisper / whisper.cpp GGML conversion repository",
+    "declaredLicense": "MIT",
+    "evidence": ["https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1", "https://github.com/openai/whisper/blob/main/LICENSE"],
+    "status_en": "All ten catalog sizes and SHA-256 values matched the pinned revision in the publisher API. Preserve relevant copyright/license notices; file provenance is not full separate redistribution clearance.",
+    "status_ru": "Размеры и SHA-256 всех десяти файлов каталога совпали с закреплённой ревизией в API издателя. Сохранять применимые уведомления об авторских правах и лицензии; установление происхождения не заменяет полной проверки прав на распространение."
+  }
+}

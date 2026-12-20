@@ -1,0 +1,147 @@
+name: Linux packages
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Resolved release commit
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Optional source tag or commit to package
+        type: string
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/linux-packages.yml"
+      - "desktop/src-tauri/tauri.conf.json"
+      - "desktop/src-tauri/tauri.linux.conf.json"
+      - "desktop/src-tauri/Cargo.toml"
+      - "desktop/src-tauri/Cargo.lock"
+      - "desktop/src-tauri/build.rs"
+      - "desktop/src-tauri/build_support/sherpa.rs"
+      - "desktop/src-tauri/native/gigaam/**"
+      - "desktop/src-tauri/src/sherpa/gigaam.rs"
+      - "scripts/build-gigaam-runtime.mjs"
+      - "scripts/fetch-sherpa-runtime.sh"
+      - "scripts/native-components.json"
+      - "scripts/sherpa-runtime.lock"
+      - "scripts/verified-tauri.mjs"
+      - "scripts/check-linux-native-libs.sh"
+      - "scripts/linux-runtime.sha256"
+      - "scripts/check-linux-staging.mjs"
+      - "scripts/smoke-linux-package.sh"
+      - "scripts/check-build-paths.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-packages-${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: desktop/package.json
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable branch as of 2026-09-03
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-layer-shell-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libudev-dev libxdo-dev libxkbcommon-dev libclang-dev patchelf
+      # Ubuntu 22.04 ships CMake 3.22. The adapter needs LINK_LIBRARY (3.24+).
+      - name: Prepare CMake for the GigaAM adapter
+        working-directory: ${{ runner.temp }}
+        run: |
+          file=cmake-3.31.10-linux-x86_64.tar.gz
+          curl -fsSL --retry 3 -o "$file" "https://github.com/Kitware/CMake/releases/download/v3.31.10/$file"
+          echo "3cb3dd247b6a1de2d0f4b20c6fd4326c9024e894cebc9dc8699758887e566ca7  $file" | sha256sum -c -
+          tar -xzf "$file"
+          echo "$PWD/${file%.tar.gz}/bin" >> "$GITHUB_PATH"
+      - name: Build CPU packages
+        working-directory: desktop
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          pnpm install --frozen-lockfile
+          cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+          export RUSTFLAGS="--remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$GITHUB_WORKSPACE=/build"
+          # Native Whisper sources also embed __FILE__ in assertions.
+          prefix_maps="-ffile-prefix-map=$cargo_home=/cargo -ffile-prefix-map=$GITHUB_WORKSPACE=/build"
+          export CFLAGS="${CFLAGS:-} $prefix_maps"
+          export CXXFLAGS="${CXXFLAGS:-} $prefix_maps"
+          pnpm tauri build --ci --bundles deb,appimage -- --locked
+          python3 ../scripts/check-build-paths.py src-tauri/target/release/Sotto
+          python3 ../scripts/check-build-paths.py src-tauri/target/release/libsotto-gigaam-runtime.so
+          # A direct tag build can bypass the preparation workflow's Rust CI.
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            SHERPA_ONNX_LIB_DIR=$(sh ../scripts/fetch-sherpa-runtime.sh linux-x64-shared)
+            export SHERPA_ONNX_LIB_DIR SOTTO_TEST_CATALOG_MODEL=gigaam-multilingual-v2
+            cd src-tauri
+            cargo test --release --locked --test test_catalog_expansion -- --ignored --nocapture
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sotto-linux-x86_64
+          path: |
+            desktop/src-tauri/target/release/bundle/deb/*.deb
+            desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [deb, appimage]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sotto-linux-x86_64
+          path: packages
+      - name: Install X11 test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool dbus-x11
+      - name: Install and launch the Debian package
+        if: matrix.format == 'deb'
+        run: |
+          sudo apt-get install -y --no-install-recommends ./packages/deb/*.deb
+          package=$(dpkg-deb -f packages/deb/*.deb Package)
+          binary=$(dpkg-query -L "$package" | sed -n '/^\/usr\/bin\/[^/]*$/p')
+          test -x "$binary"
+          bash scripts/check-linux-native-libs.sh /usr
+          bash scripts/smoke-linux-package.sh "$binary"
+          sudo apt-get remove -y "$package"
+          test ! -e "$binary"
+          test ! -e /usr/lib/sotto/libsotto-gigaam-runtime.so
+          test ! -e /usr/lib/sotto/libsherpa-onnx-c-api.so
+          test ! -e /usr/lib/sotto/libonnxruntime.so
+      - name: Launch the AppImage without FUSE
+        if: matrix.format == 'appimage'
+        run: |
+          sudo apt-get install -y --no-install-recommends libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri libglx-mesa0 libasound2t64 libfontconfig1 fonts-dejavu-core libfribidi0 libharfbuzz0b
+          images=(packages/appimage/*.AppImage)
+          test "${#images[@]}" -eq 1
+          chmod +x "${images[0]}"
+          "${images[0]}" --appimage-extract >/dev/null
+          bash scripts/check-linux-native-libs.sh "$PWD/squashfs-root/usr"
+          APPIMAGE_EXTRACT_AND_RUN=1 bash scripts/smoke-linux-package.sh "${images[0]}"

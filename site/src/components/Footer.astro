@@ -1,0 +1,22 @@
+---
+import { LINKS } from '../data/product';
+import { localePath } from '../i18n';
+import { translationsFor } from '../i18n/context';
+
+const { locale, t } = translationsFor(Astro.currentLocale);
+const links = [
+  { href: LINKS.github, label: 'GitHub' },
+  { href: LINKS.docs, label: t.footer.docs },
+  { href: localePath(locale, 'privacy'), label: t.footer.privacy },
+  { href: LINKS.license, label: 'MIT' },
+];
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <span>Sotto</span>
+    <nav aria-label={t.nav.footerNav}>
+      {links.map((link) => <a href={link.href}>{link.label}</a>)}
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,2280 @@
+/* ================================================================
+   Sotto - Voice-to-text Windows app
+   Design tokens + production desktop styles
+   ================================================================ */
+
+:root {
+  /* ── Design tokens ──────────────────────────────────────────────────
+     One name per value. There used to be a second, parallel set of
+     aliases on top of this one (`--text-2: var(--ink-dim)`,
+     `--border: var(--line)`, `--surface-2: var(--bg-2)`), and rules were
+     written against whichever name came to hand — often both in the same
+     file. Beyond the noise it was a real source of drift: the light theme
+     had to re-declare every alias with a literal value, because a
+     re-declaration textually identical to the one in `:root` does not make
+     the engine re-resolve the rules that read it. Two lists of colours
+     meant one of them was always a commit behind.
+
+     A theme therefore overrides these tokens and nothing else. */
+  --bg-0: #0d0c10;
+  --bg-1: #131218;
+  --bg-2: #17161d;
+  --bg-3: #1d1c24;
+  --bg-4: #25232d;
+  --bg-5: #2c2a35;
+
+  --line: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.10);
+  --line-soft: rgba(255, 255, 255, 0.04);
+
+  --ink: #ECEAF3;
+  --ink-dim: #B8B4C5;
+  --ink-mute: #8C889B;
+  --ink-faint: #5C5868;
+
+  --accent: #3463d8;
+  --accent-strong: #4c76dd;
+  --accent-soft: rgba(52, 99, 216, 0.14);
+  --accent-soft-2: rgba(52, 99, 216, 0.26);
+  --accent-ink: #ffffff;
+  /* Share the contrast-adjusted text colour with focus and selection rings.
+     The translucent stroke stays quieter than the text it marks. */
+  --ring-color: color-mix(in srgb, var(--accent-text) 75%, transparent);
+  --ring: 0 0 0 1px var(--ring-color);
+  /* Startup fallback; applyAccent derives text from the current theme surfaces. */
+  --accent-text: var(--accent-strong);
+
+  --ok: #4ade80;       --ok-soft: rgba(74, 222, 128, 0.14);
+  --warn: #fbbf24;     --warn-soft: rgba(251, 191, 36, 0.14);
+  --err: #f87171;      --err-soft: rgba(248, 113, 113, 0.14);
+  --info: #60a5fa;     --info-soft: rgba(96, 165, 250, 0.14);
+
+  /* Mic-meter zones. Separate from the status colours: these sit on the
+     meter track as solid fills, so they are tuned for saturation rather
+     than for text contrast. */
+  --meter-ok: #33c88b;
+  --meter-warn: #ffb454;
+  --meter-hot: #ff5a52;
+
+  /* Inset highlight along the top edge of raised surfaces — a light
+     source above. White in the dark theme, and still white on the accent
+     button in the light one, so it is a token rather than a literal. */
+  --inset-highlight: rgba(255, 255, 255, 0.04);
+  /* Brand marks are drawn for a light ground, so their tile stays white in
+     both themes. */
+  --logo-tile: #ffffff;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+
+  --pad-2: 6px;  --pad-3: 10px; --pad-4: 14px;
+  --pad-5: 18px; --pad-6: 22px; --pad-8: 30px;
+
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-pop:  0 8px 24px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.25);
+  --shadow-modal: 0 24px 64px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,255,0.04) inset;
+
+  --sidebar-w: 240px;
+  --sidebar-collapsed-w: 52px;
+  /* The title-bar row is taller than the window buttons: the name sits at its
+     left, and at 38 px it pressed against the top edge. The buttons stay
+     pinned to the top — Windows fixes their place — while the name breathes. */
+  --titlebar-h: 50px;
+  --titlebar-button-h: 24px;
+
+  /* No Inter / JetBrains Mono: Google Fonts loaded them from index.html, and
+     the CDN is gone — the app must not go to the network for a font. They are
+     not present locally either, and keeping them first in the stack means lying
+     about what the interface is actually drawn with. First comes what may
+     genuinely be on the system, then the platform's system font. */
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+
+  /* One height for every control in the settings rows. Each looked fine on its
+     own, but 28/30/32/34/36 in neighbouring cells read as an accident rather
+     than a design. */
+  --control-h: 36px;
+}
+
+[data-theme="light"] {
+  --bg-0: #ebe8e0;
+  --bg-1: #f5f2ea;
+  --bg-2: #faf8f2;
+  --bg-3: #ffffff;
+  --bg-4: #f0ece2;
+  --bg-5: #e6e1d4;
+
+  --line: rgba(20, 18, 30, 0.12);
+  --line-strong: rgba(20, 18, 30, 0.22);
+  --line-soft: rgba(20, 18, 30, 0.07);
+
+  --ink: #0e0c14;
+  --ink-dim: #2a2734;
+  --ink-mute: #4a4654;
+  --ink-faint: #6b6776;
+
+  --accent-soft: rgba(52, 99, 216, 0.16);
+  --accent-soft-2: rgba(52, 99, 216, 0.30);
+
+  /* Startup fallback before the saved interface colour is applied. */
+  --accent-text: color-mix(in srgb, var(--accent) 55%, #12101a);
+
+  /* The dark theme's status colours are pastels chosen to glow against
+     near-black. On a near-white surface the same hues drop to unreadable
+     contrast, so the light theme uses darker, more saturated versions and
+     stronger tints behind them. */
+  --ok: #0c6d42;       --ok-soft: rgba(12, 109, 66, 0.13);
+  --warn: #9a6205;     --warn-soft: rgba(154, 98, 5, 0.14);
+  --err: #b3261e;      --err-soft: rgba(179, 38, 30, 0.11);
+  --info: #1d4ed8;     --info-soft: rgba(29, 78, 216, 0.11);
+
+  --meter-ok: #12905c;
+  --meter-warn: #c07800;
+  --meter-hot: #d63a31;
+
+  --inset-highlight: rgba(255, 255, 255, 0.7);
+
+  --shadow-card: 0 1px 0 rgba(255,255,255,0.7) inset, 0 1px 2px rgba(20,18,30,0.06);
+  --shadow-pop:  0 8px 24px rgba(20,18,30,0.10), 0 2px 8px rgba(20,18,30,0.06);
+  --shadow-modal: 0 18px 48px rgba(20,18,30,0.10), 0 1px 0 rgba(255,255,255,0.6) inset;
+}
+
+html, body, #root { width: 100%; height: 100%; margin: 0; background: var(--bg-0); }
+html.overlay-window,
+html.overlay-window body,
+html.overlay-window #root,
+html.overlay-window .app-frame { background: transparent !important; }
+
+html.overlay-window,
+html.overlay-window body,
+html.overlay-window #root {
+  overflow: hidden !important;
+}
+
+html.overlay-window::-webkit-scrollbar,
+html.overlay-window body::-webkit-scrollbar,
+html.overlay-window #root::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+button, input, textarea, select { font: inherit; }
+.app-frame, .app-frame * { box-sizing: border-box; }
+.app-frame { font-family: var(--font-sans); color: var(--ink); background: var(--bg-0); font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -0.005em; }
+.app-frame ::selection { background: var(--accent-soft); }
+.app-frame ::-webkit-scrollbar { width: 0; height: 0; }
+/* Bringing the scrollbar back where hiding it would hide content: in a
+   twelve-line field holding another three screens of text an invisible
+   scrollbar is hidden text, and a dialog or a menu scrolls the same way.
+   Dialogs and select menus are portalled into body — outside `.app-frame` — so
+   the rule above never reaches them and neither would a `.app-frame …` rule of
+   ours; each of them has to be named here, in every one of these selectors. */
+:is(.app-frame .scroll-visible, .scroll-visible, .modal *, .custom-select__menu) { scrollbar-width: thin; scrollbar-color: var(--bg-5) transparent; }
+:is(.app-frame .scroll-visible, .scroll-visible, .modal *, .custom-select__menu)::-webkit-scrollbar { width: 10px; height: 10px; }
+:is(.app-frame .scroll-visible, .scroll-visible, .modal *, .custom-select__menu)::-webkit-scrollbar-track { background: transparent; }
+:is(.app-frame .scroll-visible, .scroll-visible, .modal *, .custom-select__menu)::-webkit-scrollbar-thumb { background: var(--bg-5); border: 2px solid transparent; background-clip: padding-box; border-radius: 999px; }
+:is(.app-frame .scroll-visible, .scroll-visible, .modal *, .custom-select__menu)::-webkit-scrollbar-thumb:hover { background: var(--accent-soft-2); background-clip: padding-box; }
+:is(.scroll-visible, .modal *, .custom-select__menu)::-webkit-scrollbar-corner { background: transparent; }
+
+.btn { appearance: none; border: 1px solid var(--line-strong); background: var(--bg-2); color: var(--ink); font: 500 13px/1 var(--font-sans); height: 32px; padding: 0 12px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: background .12s ease, border-color .12s ease, color .12s ease; }
+/* Optical, not geometric, centring of a label that starts with an icon.
+   Every glyph in `Icon` is drawn inset inside its 16-unit viewBox — the server
+   rack spans 2.5..13.5, the plus 3..13 — so at 12px the drawn mark starts ~2px
+   inside its own box. The button centres the boxes, which leaves ~14px of
+   visible space to the left of the mark against 12px to the right of the text,
+   and a 10px hole between the mark and the first letter against a nominal 8px.
+   The pair reads as shoved right and loosely tied; measured at 8× on
+   «Интеграции». Both corrections are the inset itself.
+   Not for `.btn--icon`, where the box IS the button and the inset is what
+   centres the mark. */
+.btn:not(.btn--icon) > svg:first-child { margin-left: -2px; }
+.btn:hover:not(:disabled) { background: var(--bg-4); color: var(--ink); }
+.btn--ghost { background: transparent; border-color: transparent; color: var(--ink-dim); }
+.btn--ghost:hover:not(:disabled) { background: var(--bg-2); color: var(--ink); }
+.btn--primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 1px 0 rgba(0,0,0,0.18); }
+.btn--primary:hover:not(:disabled) { background: var(--accent-strong); color: var(--accent-ink); }
+/* A square button for a single icon: without it the button's padding stretched
+   the trash can into a rectangle wider than the icon itself. */
+.btn--icon { width: 32px; padding: 0; flex: 0 0 auto; }
+.btn--sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn--sm.btn--icon { width: 28px; padding: 0; }
+.btn:disabled { opacity: .5; cursor: default; }
+:is(.btn, .modal__close):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+:is(.btn, .modal__close):focus:not(:focus-visible) { outline: none; }
+
+/* The model catalog. A tile instead of a row: the card folds the name,
+   languages and size into three short rows instead of one long line, and two
+   columns fit twice as many models on screen. */
+/* One row: the search stretches while the language and «только скачанные»
+   take exactly what they need. There is nothing to wrap — on a narrow window
+   the search shrinks. */
+.model-catalog__toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.model-catalog__search { position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 120px; color: var(--ink-mute); }
+.model-catalog__search svg { position: absolute; left: 10px; pointer-events: none; }
+.model-catalog__search .field { width: 100%; padding-left: 30px; }
+.model-catalog__toolbar .custom-select { flex: 0 0 auto; width: auto; min-width: 132px; }
+.model-catalog__toolbar .checkbox-row { flex: 0 0 auto; white-space: nowrap; font-size: 12.5px; }
+.model-catalog__section { margin-bottom: 16px; }
+/* A family heading is a heading, not a caption: small monospace in caps read
+   as a technical label, even though it is the only navigation through the
+   catalog and the collapse button as well. */
+/* Width by content: a full-row button meant that a click into the emptiness to
+   the right of the name collapsed the family — easier to hit than the name
+   itself. */
+.model-catalog__section-title { appearance: none; width: fit-content; margin: 0 0 8px; padding: 2px 0; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; font: 600 15px/1.25 var(--font-sans); color: var(--ink); cursor: pointer; text-align: left; }
+.model-catalog__section-title:hover:not(:disabled) { color: var(--accent); }
+.model-catalog__chev { flex: 0 0 auto; transition: transform .16s ease; }
+.model-catalog__chev--closed { transform: rotate(-90deg); }
+.card.model-catalog__empty { padding: 22px 16px; text-align: center; color: var(--ink-dim); }
+.model-catalog__empty p { margin: 0; font: 400 13px/1.5 var(--font-sans); }
+
+/* auto-fill rather than a fixed two columns: on a narrow window the cards
+   honestly collapse into one, and on a wide one there will be three — the grid
+   follows the available space, not a number written into the styles. */
+.model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+/* The model's state is carried by the border, not the background: a background
+   matching the page colour ate the whole card, and models not yet downloaded
+   stopped looking like cards. Green — the selected model; orange — one sitting
+   on disk; plain — one that is not there yet. The background is the same for
+   all: a card filled differently from the rest reads as torn out of the grid. */
+.model-card2 { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-3); min-width: 0; cursor: pointer; transition: border-color .14s ease, background .14s ease; }
+.model-card2:hover:not(:disabled) { background: var(--bg-2); }
+.model-card2:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* Border thickness comes from an inset shadow rather than border-width: that
+   would eat a pixel from the content and the cards in the grid would drift a
+   row upward. */
+.model-card2--installed { border-color: var(--accent-soft-2); box-shadow: inset 0 0 0 1px var(--accent-soft-2); }
+.model-card2--active { border-color: color-mix(in srgb, var(--ok) 55%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 55%, transparent); }
+/* A caption rather than a badge: on a card of three short rows a pill weighs
+   more than it says, while the colour of the word says the same thing. */
+/* The three dots are pinned to the right edge of the heading and centred: in a
+   baseline-aligned row an icon has nothing to align to. */
+.model-card2__menu { margin-left: auto; align-self: center; flex: 0 0 auto; }
+.model-card2__more { appearance: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-mute); cursor: pointer; }
+.model-card2__more:hover:not(:disabled) { background: var(--bg-4); color: var(--ink); }
+/* The width is fixed and set through a compound selector: the shared menu has
+   `width: max-content` while an item inside takes the full width — together
+   that collapsed the menu to the button's width and «Удалить» wrapped letter by
+   letter. */
+.custom-select__menu.card-menu { width: 168px; }
+/* A row menu names its actions in full: «Переименовать» did not fit the
+   width the one-item model-card menu was cut to. */
+.custom-select__menu.row-menu__list { width: 200px; }
+.card-menu__item--danger { color: var(--err); }
+.card-menu__item--danger:hover:not(:disabled) { background: var(--err-soft); border-color: color-mix(in srgb, var(--err) 25%, transparent); }
+.model-card2__state { font: 500 11.5px/1.2 var(--font-sans); white-space: nowrap; }
+.model-card2__state--memory { color: var(--ok); }
+.model-card2__state--own { color: var(--ink-mute); }
+/* By baseline rather than by centre: the caption is half the size of the name,
+   and centred by its box it sits above the name's line — the eye aligns text by
+   the bottom of the letters, not by the middle. */
+/* The height of both framing rows is fixed rather than following the content:
+   the three dots exist only on a downloaded model and the download button only
+   on one not yet downloaded, and without room reserved for them the rows inside
+   the cards sat at different heights across a row of neighbours. */
+.model-card2__head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; min-width: 0; min-height: 26px; }
+.model-card2__name { font: 600 14.5px/1.25 var(--font-sans); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-card2__params { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.model-card2__capabilities { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.model-meters { margin-left: auto; flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; }
+.model-meter { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 0; border: 0; background: transparent; color: var(--ink-dim); font: 500 11px/1.35 var(--font-sans); cursor: pointer; white-space: nowrap; }
+.model-meter:hover { color: var(--ink); }
+.model-meter:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.model-meter[data-warning] { color: var(--warn); }
+.model-meter--speed { cursor: help; }
+.model-meter__track { display: inline-flex; width: 48px; height: 4px; border-radius: var(--radius-sm); background: var(--bg-4); overflow: hidden; }
+.model-meter__fill { height: 100%; border-radius: inherit; background: var(--accent-text); }
+.model-meter__unknown { width: 100%; height: 100%; background: repeating-linear-gradient(-45deg, var(--ink-mute) 0 1px, transparent 1px 4px); }
+.model-card2__param { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; font: 500 12px/1.35 var(--font-sans); color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What shrinks is the list of languages — it is the long one; the short
+   properties beside it must not be the first to disappear. */
+.model-card2__param--wide { flex: 0 1 auto; min-width: 0; }
+.model-card2__param svg { flex: 0 0 auto; color: var(--ink-mute); }
+/* Size and actions share one row: they answer the two halves of a single
+   question — "what does it cost" and "I'll take it". */
+/* The parameters are pinned to the bottom of the card rather than hanging
+   right under the languages: in the grid the cards are of equal height, and a
+   line ending at a different height on neighbours reads as a layout fault. */
+/* The footer height is 28 for the button plus 10 of padding: min-height is
+   measured on the outer box, and a reserve of 28 came out one padding shorter
+   than the button.
+   The content is pinned to the bottom rather than centred: the parameters must
+   rest on the card's bottom edge, whereas centred in the footer they floated
+   above the button of the neighbouring card. */
+.model-card2__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 38px; margin-top: auto; padding-top: 10px; }
+.model-card2__meta { font: 500 9.5px/1.3 var(--font-mono); letter-spacing: 0.03em; color: var(--ink-mute); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-card2__actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.field { background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); height: 34px; padding: 0 10px; color: var(--ink); font: 400 13px/1 var(--font-sans); outline: none; width: 100%; }
+.field:focus { border-color: var(--ring-color); box-shadow: var(--ring); }
+/* WebView2 draws its own reveal eye inside password inputs; key fields carry
+   a `.field-reveal` button instead, and two eyes would be one too many. */
+.field::-ms-reveal, .field::-ms-clear { display: none; }
+/* `.field` fixes height for single-line inputs; a textarea has to size itself
+   from `rows` instead, or a 14-row prompt renders as a 34px slit. Textareas
+   that set an inline min-height were unaffected and stay where they were. */
+textarea.field { height: auto; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.number-field { position: relative; display: inline-flex; min-width: 0; height: 34px; }
+.number-field__input { width: 100%; height: 100%; padding-right: 23px; text-align: right; appearance: textfield; -moz-appearance: textfield; }
+.number-field__input::-webkit-inner-spin-button,
+.number-field__input::-webkit-outer-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+.number-field__steppers { position: absolute; top: 2px; right: 2px; bottom: 2px; width: 18px; display: grid; grid-template-rows: 1fr 1fr; overflow: hidden; border-left: 1px solid var(--line-soft); border-radius: 0 5px 5px 0; }
+.number-field__steppers button { appearance: none; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--ink-mute); cursor: pointer; }
+.number-field__steppers button:first-child svg { transform: rotate(180deg); }
+.number-field__steppers button + button { border-top: 1px solid var(--line-soft); }
+.number-field__steppers button:hover:not(:disabled) { color: var(--accent-text); background: var(--accent-soft); }
+.number-field__steppers button:active { background: var(--accent-soft-2); }
+.number-field:focus-within .number-field__steppers { border-left-color: var(--accent-soft-2); }
+.tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); font: 500 11px/1 var(--font-mono); letter-spacing: 0.01em; background: var(--bg-4); color: var(--ink-dim); border: 1px solid var(--line); white-space: nowrap; }
+.tag--accent { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent-soft-2); }
+ /* One card, two paddings. Every site used to spell its own out — 18, 14, 20,
+    `12px 16px`, `10px 14px`, `4px 22px` for the same `.card` — so the same
+    surface looked different on every page. The variants that turned out to be
+    real live here; nothing else may set a card's padding inline.
+      default   — a content card with a heading (18)
+      --rows    — a card that is a strip of setting rows (12/16) */
+ .card { background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--pad-5); }
+ .card--rows { padding: 12px 16px; }
+
+ /* The vertical rhythm between cards on a page, instead of a marginBottom on
+    each one — which was written on every card but the last, and forgotten
+    whenever the order changed. */
+ .card-stack { display: grid; align-content: start; gap: var(--pad-4); }
+ .card-stack--rows { gap: 10px; }
+ .section-title { font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--radius-xs); background: var(--bg-4); border: 1px solid var(--line-strong); border-bottom-width: 2px; font: 500 11px/1 var(--font-mono); color: var(--ink); }
+/* ── Segmented switch ───────────────────────────────────────────────────
+   The selected segment is highlighted not by its own background but by a
+   backdrop beneath it: only that way does switching read as movement rather
+   than as repainting two buttons at once. The component computes the backdrop's
+   position and width itself — segments come in different widths. The easing is
+   the same as the sidebar's: it starts fast and glides to a stop. */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 3px; gap: 2px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.segmented[data-disabled="true"] { opacity: .55; }
+.segmented__thumb {
+  position: absolute;
+  top: 3px; bottom: 3px; left: 0;
+  border-radius: var(--radius-xs);
+  background: var(--bg-5);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 1px 2px rgba(0,0,0,0.2);
+  pointer-events: none;
+  transition: transform .26s cubic-bezier(.32,.72,0,1), width .26s cubic-bezier(.32,.72,0,1);
+}
+.segmented__option {
+  appearance: none;
+  position: relative; /* above the backdrop */
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 26px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ink-dim);
+  font: 500 12px/1 var(--font-sans);
+  cursor: pointer;
+  /* The colour catches up with the backdrop slightly faster than it travels: a
+     caption that changes colour exactly on arrival looks late. */
+  transition: color .18s ease;
+}
+.segmented__option[data-selected="true"] { color: var(--ink); }
+.segmented__option:disabled { cursor: not-allowed; }
+.segmented__option:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* The motion here is decoration, and the system's request to remove it wins. */
+@media (prefers-reduced-motion: reduce) {
+  .segmented__thumb, .segmented__option { transition: none; }
+}
+
+.switch { position: relative; width: 32px; height: 18px; border-radius: 999px; background: var(--bg-5); border: 1px solid var(--line-strong); transition: background .15s ease; flex: 0 0 auto; cursor: pointer; }
+.switch:disabled { cursor: default; opacity: 0.55; }
+.switch::after { content: ""; position: absolute; top: 1px; left: 1px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transition: transform .15s cubic-bezier(.2,.7,.3,1); box-shadow: 0 1px 2px rgba(0,0,0,0.4); }
+.switch[data-on="true"] { background: var(--accent); border-color: transparent; }
+.switch[data-on="true"]::after { transform: translateX(14px); background: var(--accent-ink); }
+
+/* Checkbox. The same language as .switch: an accent fill when on,
+   --accent-ink for the tick, the same focus ring as .field. The tick is drawn
+   with two borders of a rotated pseudo-element so as not to drag an SVG into
+   every instance. */
+.checkbox {
+  appearance: none; -webkit-appearance: none;
+  position: relative; flex: 0 0 auto; margin: 0;
+  width: 16px; height: 16px; border-radius: var(--radius-xs);
+  background: var(--bg-5); border: 1px solid var(--line-strong);
+  cursor: pointer;
+  transition: background .13s ease, border-color .13s ease, box-shadow .13s ease;
+}
+.checkbox::after {
+  content: ""; position: absolute;
+  left: 5px; top: 1.5px; width: 4px; height: 8px;
+  border: solid var(--accent-ink); border-width: 0 2px 2px 0;
+  border-radius: 1px;
+  transform: rotate(42deg) scale(0.6); opacity: 0;
+  transition: opacity .1s ease, transform .13s cubic-bezier(.2,.7,.3,1);
+}
+.checkbox:hover:not(:disabled) { border-color: var(--accent-soft-2); }
+.checkbox:focus-visible { outline: none; border-color: var(--ring-color); box-shadow: var(--ring); }
+.checkbox:checked { background: var(--accent); border-color: transparent; }
+.checkbox:checked::after { opacity: 1; transform: rotate(42deg) scale(1); }
+.checkbox:disabled { cursor: not-allowed; opacity: 0.45; }
+/* The caption next to a disabled checkbox is dimmed along with it — otherwise
+   it reads as an active option somebody simply forgot to turn on. */
+.checkbox-row { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.checkbox-row:has(.checkbox:disabled) { cursor: not-allowed; }
+.label-with-hint { display: inline-flex; align-items: center; gap: 5px; }
+
+/* No radius or shadow of its own: the window is opaque, so the OS draws its
+   corners (Windows 11, macOS) — a second, different radius inside left a
+   darker wedge in each corner. */
+.win { background: var(--bg-0); overflow: hidden; height: 100%; display: grid; grid-template-rows: auto 1fr; }
+.win__layout { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 0; position: relative; transition: grid-template-columns .34s cubic-bezier(.32,.72,0,1); }
+/* The expand easing starts with a jolt and takes a long time to settle — on
+   opening that reads as responsiveness, while on closing the same jolt looks
+   like a snap. So collapsing gets its own symmetric easing and a slightly
+   longer duration: transition parameters are taken from the rule the element is
+   travelling into. */
+.win__layout.collapsed { grid-template-columns: var(--sidebar-collapsed-w) 1fr; transition: grid-template-columns .4s cubic-bezier(.6,.04,.24,1); }
+.win__sidebar { background: var(--bg-1); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+.win__main { display: flex; flex-direction: column; min-height: 0; background: var(--bg-2); overflow-y: auto; }
+/* The title bar keeps the same columns as the layout beneath it: the rail on
+   the left continues the sidebar, the right part is the page background. No
+   background of its own and no bottom line — the boundary runs exactly where
+   the sidebar's boundary runs. */
+.titlebar { height: var(--titlebar-h); display: grid; grid-template-columns: var(--sidebar-w) 1fr; flex: 0 0 auto; transition: grid-template-columns .34s cubic-bezier(.32,.72,0,1); }
+.win.collapsed .titlebar { grid-template-columns: var(--sidebar-collapsed-w) 1fr; transition: grid-template-columns .4s cubic-bezier(.6,.04,.24,1); }
+.titlebar__rail { background: var(--bg-1); border-right: 1px solid var(--line); display: flex; align-items: center; min-width: 0; }
+.titlebar__bar { background: var(--bg-2); display: flex; align-items: flex-start; justify-content: flex-end; gap: 4px; padding: var(--pad-2) 12px 0; color: var(--ink-mute); }
+.titlebar__button { height: var(--titlebar-button-h); width: 28px; padding: 0; }
+.titlebar.titlebar--full { height: calc(var(--titlebar-h) + 2 * var(--pad-3)); grid-template-columns: var(--sidebar-w) 1fr; transition: none; }
+.titlebar--full .titlebar__bar { align-items: center; padding-top: 0; }
+.titlebar__actions { flex: 1; min-width: 0; }
+.titlebar--full .titlebar__rail { background: var(--bg-2); border: 0; }
+.win__layout.win__layout--onboarding { grid-template-columns: 1fr; transition: none; }
+.titlebar__button--close:hover:not(:disabled) { background: rgba(239,94,107,0.16); color: var(--err); }
+/* Native macOS controls retain their standard position in a dedicated row;
+   the sidebar's name and toggle stay below it in either sidebar state. */
+.titlebar--macos { --native-titlebar-h: 32px; height: calc(var(--native-titlebar-h) + var(--titlebar-h)); grid-template-rows: var(--native-titlebar-h) var(--titlebar-h); }
+.titlebar--macos.titlebar--full { height: calc(var(--native-titlebar-h) + var(--titlebar-h) + 2 * var(--pad-3)); grid-template-rows: var(--native-titlebar-h) 1fr; }
+.titlebar__native { grid-column: 1 / -1; background: var(--bg-1); border-bottom: 1px solid var(--line); }
+/* Without window buttons the bar beside the brand is empty, so the page rises
+   into it instead of opening with a blank band. The native row stays the drag
+   area; the introduction keeps its actions there. */
+.titlebar--macos:not(.titlebar--full) + .win__layout > .win__main { margin-top: calc(-1 * var(--titlebar-h)); }
+/* Elsewhere the window buttons fill only the top of the bar (its top padding
+   plus one button); the page rises to just below them instead of under a blank
+   band. The strip beside the buttons stays the drag area. */
+.titlebar:not(.titlebar--macos):not(.titlebar--full) + .win__layout > .win__main { margin-top: calc(var(--pad-2) + var(--titlebar-button-h) - var(--titlebar-h)); }
+.sidebar-brand { position: relative; display: flex; align-items: center; gap: 8px; height: 100%; width: 100%; min-width: 0; padding: 0 8px 0 16px; transition: padding .4s cubic-bezier(.32,.72,0,1); }
+.sidebar-brand__name { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; font: 600 17px/1 var(--font-sans); letter-spacing: -0.015em; white-space: nowrap; opacity: 1; transition: opacity .3s ease-out; }
+.nav { padding: 10px 8px 6px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overflow-x: hidden; }
+.nav__group-wrap { display: grid; gap: 1px; }
+.nav__group { appearance: none; border: 0; background: transparent; width: 100%; height: 21px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 10px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); padding: 7px 10px 4px; border-radius: var(--radius-sm); cursor: pointer; opacity: 1; transition: height .4s cubic-bezier(.32,.72,0,1), padding .4s cubic-bezier(.32,.72,0,1), opacity .3s ease-out, background .12s ease; }
+.nav__group:hover:not(:disabled) { background: var(--bg-2); color: var(--ink-mute); }
+.nav__group-items { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .22s cubic-bezier(.32,.72,0,1), opacity .16s ease; opacity: 1; }
+.nav__group-items[data-collapsed="true"] { grid-template-rows: 0fr; opacity: .4; }
+.nav__group-items > div { overflow: hidden; }
+.nav__item { position: relative; appearance: none; border: 0; background: transparent; display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: var(--radius-sm); color: var(--ink-dim); font: 500 13px/1 var(--font-sans); cursor: pointer; transition: background .12s ease, color .12s ease; width: 100%; text-align: left; }
+/* The caption is not switched off but squeezed to zero and faded: display:none
+   would tear the transition halfway and collapsing would read as a jolt. When
+   collapsing, the text goes first; when expanding, it starts appearing from the
+   very first frame: a pause before it showed up read not as animation but as a
+   sluggish load. The panel's width reveals the text left to right on its own —
+   by clipping — and the opacity merely softens that edge. */
+.nav__item span:nth-child(2), .nav__group span, .theme-toggle__text, .theme-toggle__value { white-space: nowrap; opacity: 1; transition: opacity .3s ease-out; }
+.nav__item:hover:not(:disabled) { background: var(--bg-2); color: var(--ink); }
+.nav__item[aria-selected="true"] { background: var(--bg-2); color: var(--ink); }
+/* The active section's stripe is a separate element rather than an inset
+   shadow: a shadow is clipped by the button's radius and degenerates into a
+   rounded crescent. */
+.nav__item[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 0; background: var(--accent); }
+.nav__count { margin-left: auto; font: 500 11px/1 var(--font-mono); color: var(--ink-mute); }
+.sidebar-actions { margin-top: auto; padding: 0 8px 8px; }
+.theme-toggle { appearance: none; width: 100%; height: 34px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink-dim); display: flex; align-items: center; gap: 9px; padding: 0 10px; cursor: pointer; transition: background .12s ease, border-color .12s ease, color .12s ease; }
+.theme-toggle:hover:not(:disabled) { background: var(--bg-2); border-color: var(--line-strong); color: var(--ink); }
+.theme-toggle__icon { color: var(--accent); display: flex; flex: 0 0 auto; }
+.theme-toggle__text { font: 500 12px/1 var(--font-sans); }
+.theme-toggle__value { margin-left: auto; font: 500 11px/1 var(--font-mono); color: var(--ink-mute); }
+.sidebar-footer { border-top: 1px solid var(--line); padding: 8px; }
+/* The collapsed status pill is drawn with different markup, so when expanding
+   its text is mounted anew and appeared instantly, outrunning the other
+   captions. We catch up with them using an animation of the same duration. */
+.status-pill__text { animation: status-pill-text-in .3s ease-out both; }
+@keyframes status-pill-text-in { from { opacity: 0; } to { opacity: 1; } }
+.main-body { padding: 24px 32px 28px; overflow: auto; display: flex; flex-direction: column; gap: 24px; min-height: 0; }
+.loading-state { flex: 1; min-height: 0; display: grid; place-items: center; color: var(--ink-mute); }
+/* One geometry for the hint icon. The reference is the «Горячая клавиша» row
+   in settings: a 14 px icon, 5 px to the caption. The distance is set by the
+   row's gap, so every container with a hint keeps the same value. */
+.hint { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; color: var(--ink-mute); cursor: help; outline: none; }
+.hint:hover,
+.hint:focus-visible { color: var(--accent); background: var(--accent-soft-2); }
+/* The same bubble, but the anchor is the control itself. No size and no
+   colour: the wrapper must be invisible, otherwise it restyles what it
+   wraps. */
+.hint-anchor { display: inline-flex; align-items: center; min-width: 0; cursor: help; }
+/* For a control that fills its row — a nav item, a full-width button. */
+.hint-anchor--block { display: flex; width: 100%; }
+.hint-bubble {
+  box-sizing: border-box;
+  position: fixed; z-index: 1200;
+  width: max-content; max-width: min(280px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--bg-4); color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  /* The hint icon also lives inside uppercase captions (.stat__label,
+     .section-label) — case and tracking are reset explicitly, otherwise the
+     bubble's text inherits them and prints in caps. */
+  font: 400 12px/1.45 var(--font-sans);
+  text-transform: none; letter-spacing: normal; text-align: left;
+  white-space: pre-line; pointer-events: none;
+  animation: hint-bubble-in .12s ease-out both;
+}
+@keyframes hint-bubble-in { from { opacity: 0; } to { opacity: 1; } }
+.hotkey-display { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+.hotkey-display__keys { display: inline-flex; align-items: center; gap: 5px; height: var(--control-h); padding: 0 10px; background: var(--bg-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); flex: 0 0 auto; }
+.hotkey-display .btn { flex: 0 0 auto; height: var(--control-h); padding: 0 9px; }
+.hotkey-display .hotkey-display__edit { width: var(--control-h); padding: 0; justify-content: center; }
+.hotkey-display__note { margin: 0; font: 400 11.5px/1.35 var(--font-sans); color: var(--ink-mute); }
+/* Edit mode lives in the same cell as the keys — its buttons keep the shared
+   height too, otherwise the row twitches on entering edit mode. */
+.hotkey-edit .btn { height: var(--control-h); }
+.hotkey-record-chip { display: inline-flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--accent-soft); border: 1px solid var(--accent-soft-2); border-radius: var(--radius-sm); animation: hotkey-record-chip-in .15s ease-out; }
+.hotkey-record-chip__hint { font: 500 11px/1 var(--font-sans); color: var(--accent-text); letter-spacing: 0.01em; }
+.hotkey-record-chip__keys { display: inline-flex; align-items: center; gap: 5px; }
+.hotkey-record-chip__key { font: 500 12px/1 var(--font-mono); }
+.hotkey-record-chip__placeholder { opacity: 0.55; }
+.hotkey-cancel-btn { color: var(--ink-dim); }
+.hotkey-cancel-btn:hover:not(:disabled) { color: var(--err); background: var(--err-soft); }
+@keyframes hotkey-record-chip-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
+.custom-select { position: relative; width: 100%; min-width: 0; }
+.custom-select--language { width: min(100%, 190px); }
+.custom-select--mic { width: 100%; }
+.custom-select__button { appearance: none; position: relative; width: 100%; min-height: var(--control-h); display: flex; align-items: center; gap: 8px; padding: 7px 30px 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg-2); color: var(--ink); text-align: left; cursor: pointer; transition: background .12s ease, border-color .12s ease, box-shadow .12s ease; }
+/* Neither hover nor the open state is highlighted with the accent: that the
+   menu is open is already visible from the menu itself and the rotated chevron.
+   What remains is a shift of background and border — enough for the element to
+   read as pressable.
+   The outline on :focus-visible is not decoration but the only sign of focus
+   for the keyboard, so it is kept. */
+.custom-select__button:hover:not(:disabled),
+.custom-select__button[aria-expanded="true"] { background: var(--bg-4); border-color: var(--line-strong); }
+.custom-select__button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* The select shares a row with its caption: the caption takes the width of its
+   text, the rest goes to the select. */
+.custom-select--grow { flex: 1 1 auto; min-width: 0; }
+.custom-select__button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line-strong); background: var(--bg-2); box-shadow: none; }
+.custom-select__text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.custom-select__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/1.1 var(--font-sans); }
+.custom-select__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 10px/1 var(--font-mono); color: var(--ink-mute); }
+.custom-select__chev { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--ink-dim); transition: transform .12s ease; }
+.custom-select__button[aria-expanded="true"] .custom-select__chev { transform: translateY(-50%) rotate(180deg); }
+.custom-select__menu, .custom-select__menu * { box-sizing: border-box; }
+.custom-select__menu { --menu-bg: color-mix(in srgb, var(--bg-3) 96%, black); position: fixed; width: max-content; max-width: min(420px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--menu-bg); box-shadow: var(--shadow-modal); font-family: var(--font-sans); color: var(--ink); z-index: 1100; overflow: auto; }
+/* The scrollbar belongs to whoever scrolls. While the inner list was the one
+   scrolling, the bar also started below the search box — from it to the bottom
+   rather than along the full height of the window. So the menu itself scrolls
+   and the search field sticks to its top: the bar runs down the entire right
+   edge, the field stays put, and the items slide under it.
+   The menu has no side padding in this mode — otherwise the bar would step away
+   from the edge; the air around the items and the field comes from their own
+   padding. */
+.custom-select__menu--search { display: block; padding: 0 0 6px; overflow: auto; }
+/* The search here is not a form field but the menu's heading, so its border is
+   half the usual thickness: a box inside a box costs too much in a menu, and
+   there is barely anything to announce about focus — the cursor has been in
+   the field since it opened. The ring needs no trimming here any more; the
+   shared one is a single line (see --ring).
+   The padding matches the list: six on the left, zero on the right. That makes
+   the field and an item the same width, and they share a right edge — the
+   scrollbar. */
+.custom-select__menu--search .custom-select__search { position: sticky; top: 0; z-index: 1; margin: 0; padding: 6px 0 6px 6px; background: var(--menu-bg); }
+.custom-select__menu--search .custom-select__search .field { border-width: 0.5px; background: transparent; box-shadow: none; }
+/* The icon is positioned from the wrapper's edge, and the wrapper now has
+   padding of its own. */
+.custom-select__menu--search .custom-select__search svg { left: 14px; }
+/* No padding on the right: an item must reach all the way to the scrollbar.
+   The air between the text and the bar comes from the item's own padding. */
+.custom-select__list { padding: 0 0 0 6px; }
+.custom-select__search { position: relative; display: flex; align-items: center; flex: 0 0 auto; color: var(--ink-mute); }
+.custom-select__search svg { position: absolute; left: 10px; pointer-events: none; }
+.custom-select__search .field { width: 100%; height: 30px; padding-left: 30px; }
+.custom-select__empty { margin: 0; padding: 10px 9px; font: 400 12px/1.4 var(--font-sans); color: var(--ink-mute); }
+/* A language code is a clarification of the name, not a second line: it is
+   short, reads together with the name and does not deserve a line of its own.
+   The brackets are drawn by CSS so the styling need not be baked into the data
+   and translated.
+   Both the button and the menu need the class: the menu leaves via a portal
+   into body, and a selector from the button does not reach it. */
+.custom-select--inline-meta .custom-select__text,
+.custom-select__menu--inline-meta .custom-select__text { flex-direction: row; align-items: baseline; gap: 5px; }
+/* When the row is too narrow for both, the model id gives way — not the name.
+   It used to be the other way round: the meta was pinned at its full width and
+   «neura» came out as «Ope…» in a menu with room to spare. */
+.custom-select--inline-meta .custom-select__label,
+.custom-select__menu--inline-meta .custom-select__label { flex: 0 0 auto; }
+.custom-select--inline-meta .custom-select__meta,
+.custom-select__menu--inline-meta .custom-select__meta { flex: 0 1 auto; min-width: 0; }
+.custom-select--inline-meta .custom-select__meta::before,
+.custom-select__menu--inline-meta .custom-select__meta::before { content: "("; }
+.custom-select--inline-meta .custom-select__meta::after,
+.custom-select__menu--inline-meta .custom-select__meta::after { content: ")"; }
+/* Brackets read as an aside; a dash reads as "this profile, that model". */
+.custom-select--meta-dash .custom-select__meta::before,
+.custom-select__menu--meta-dash .custom-select__meta::before { content: "— "; }
+.custom-select--meta-dash .custom-select__meta::after,
+.custom-select__menu--meta-dash .custom-select__meta::after { content: none; }
+.custom-select__option { appearance: none; width: 100%; min-height: 36px; display: grid; grid-template-columns: auto minmax(0, 1fr) 18px; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.custom-select__option:hover:not(:disabled),
+.custom-select__option[aria-selected="true"] { background: var(--bg-2); border-color: var(--line); }
+.custom-select__option[aria-selected="true"] { border-color: var(--accent-soft-2); }
+.custom-select__option:disabled { opacity: .42; cursor: not-allowed; background: transparent; border-color: transparent; }
+.custom-select__option > .custom-select__text { grid-column: 2; }
+.custom-select__option > .custom-select__check { grid-column: 3; justify-self: end; display: inline-flex; }
+/* No option in this menu has an icon, so the column reserved for one is not
+   just empty — it also drops its gutter in front of every row. */
+.custom-select__menu--no-icons .custom-select__option { grid-template-columns: minmax(0, 1fr) 18px; }
+.custom-select__menu--no-icons .custom-select__option > .custom-select__text { grid-column: 1; }
+.custom-select__menu--no-icons .custom-select__option > .custom-select__check { grid-column: 2; }
+/* The toast is rendered through a portal into body — .app-frame's box model
+   and font do not reach it, so they are set here. */
+.model-download-toast, .model-download-toast * { box-sizing: border-box; }
+/* There is no width at all — the toast is positioned, and such an element
+   without a width shrink-wraps to its content. At a fixed 380px a short
+   «Модель удалена: …» stretched across the full width and half the toast gaped
+   between the text and the close button. The limit is unchanged: the same 380px
+   when there really is a lot of text, beyond which the line wraps.
+   `min-height` is gone for the same reason: the 36px icon plus padding already
+   sets the floor, and the 64px minimum only added air under a single line. */
+.model-download-toast { font-family: var(--font-sans); color: var(--ink); position: fixed; left: 50%; bottom: 24px; z-index: 180; max-width: min(380px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; padding: 11px 10px 11px 12px; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius); background: color-mix(in srgb, var(--bg-3) 97%, black); box-shadow: var(--shadow-modal); opacity: 1; transform: translateX(-50%) translateY(0); animation: model-toast-in .2s ease-out both; transition: opacity .22s ease, transform .22s ease; }
+/* A download is measured the same way — width by content. A constant width was
+   kept here out of fear the toast would twitch on the counter, but the bytes
+   are printed in whole megabytes and the digit count changes a couple of times
+   over an entire download; besides, the width is almost always set by the model
+   name, which does not change at all. Below is room for the progress bar. */
+.model-download-toast--progress { padding-bottom: 13px; }
+.model-download-toast--closing { opacity: 0; transform: translateX(-50%) translateY(8px); pointer-events: none; }
+.model-download-toast__icon { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--accent); background: var(--bg-2); }
+.model-download-toast__icon--loading { animation: model-toast-pulse 1.4s ease-in-out infinite; }
+.model-download-toast__icon--ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 28%, transparent); }
+.model-download-toast__icon--error { color: var(--err); background: var(--err-soft); border-color: color-mix(in srgb, var(--err) 28%, transparent); }
+.model-download-toast__copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* The headline wraps to a second line: model names are long, and a truncated
+   name does not answer the question of what exactly is downloading. */
+.model-download-toast__copy strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 12.5px/1.25 var(--font-sans); color: var(--ink); }
+.model-download-toast__copy > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 10.5px/1.2 var(--font-mono); color: var(--ink-mute); }
+.model-download-toast__icon--info { color: var(--ink-mute); background: var(--bg-2); }
+.model-download-toast__close { appearance: none; flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-mute); cursor: pointer; }
+.model-download-toast__close:hover:not(:disabled) { color: var(--ink); background: var(--bg-4); }
+.model-download-toast__track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; overflow: hidden; background: var(--bg-4); }
+.model-download-toast__bar { display: block; height: 100%; border-radius: 0 999px 999px 0; background: var(--accent); transition: width .18s ease; }
+.model-download-toast__bar--indeterminate { width: 38%; animation: model-toast-progress 1.15s ease-in-out infinite; }
+@keyframes model-toast-in { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes model-toast-pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 0 0 4px var(--accent-soft); } }
+@keyframes model-toast-progress { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
+.mini-spinner { width: 12px; height: 12px; border: 2px solid var(--bg-5); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+.mic-control { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mic-control .custom-select--mic { flex: 1 1 270px; min-width: 0; }
+.mic-test { appearance: none; width: var(--control-h); height: var(--control-h); border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--bg-2); color: var(--ink-dim); display: grid; place-items: center; cursor: pointer; }
+.mic-test:hover:not(:disabled),
+.mic-test--active { color: var(--accent); border-color: var(--accent-soft-2); background: var(--accent-soft-2); }
+.mic-status-chip { display: inline-flex; align-items: center; padding: 4px 9px; font: 600 11px/1 var(--font-sans); border-radius: var(--radius-sm); background: var(--accent-soft-2); color: var(--accent); border: 1px solid var(--accent-soft-2); margin-left: 8px; letter-spacing: 0.01em; box-shadow: 0 1px 0 rgba(0,0,0,0.25); white-space: nowrap; animation: mic-status-chip-in .18s ease-out; }
+.mic-status-chip--stop { background: var(--bg-4); color: var(--ink); border-color: var(--line); }
+@keyframes mic-status-chip-in { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: translateY(0); } }
+/* Two buttons side by side are two modes, and without a caption they get
+   confused. The explanation hangs on the button itself as a hint: permanent
+   text under the row took four rows of layout for something read once. */
+.mic-control .hint-anchor { flex: 0 0 auto; }
+/* Left-to-right VU meter: segments fill with the current loudness so the test
+   shows how well/loud you're heard. Colour zones flag quiet / good / too-hot. */
+.mic-meter { flex: 1 1 150px; height: var(--control-h); display: flex; align-items: center; gap: 2px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); overflow: hidden; }
+.mic-meter__seg { flex: 1 1 0; min-width: 2px; height: 60%; border-radius: 2px; background: var(--bg-5); opacity: .5; transition: background .07s ease, opacity .07s ease, box-shadow .07s ease; }
+.mic-meter__seg.is-lit { opacity: 1; }
+.mic-meter__seg[data-zone="ok"].is-lit { background: var(--meter-ok); }
+.mic-meter__seg[data-zone="warn"].is-lit { background: var(--meter-warn); }
+.mic-meter__seg[data-zone="hot"].is-lit { background: var(--meter-hot); }
+.mic-meter__seg.is-peak { opacity: .95; }
+.mic-meter__seg[data-zone="ok"].is-peak { background: var(--meter-ok); box-shadow: 0 0 5px rgba(51,200,139,0.6); }
+.mic-meter__seg[data-zone="warn"].is-peak { background: var(--meter-warn); box-shadow: 0 0 5px rgba(255,180,84,0.6); }
+.mic-meter__seg[data-zone="hot"].is-peak { background: var(--meter-hot); box-shadow: 0 0 5px rgba(255,90,82,0.6); }
+.mic-meter--active { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.model-card { scroll-snap-align: start; }
+.shimmer { background: linear-gradient(90deg, var(--ink-mute) 30%, var(--ink) 50%, var(--ink-mute) 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 1.6s linear infinite; }
+
+.heatmap-cell { position: relative; cursor: default; transition: transform .1s ease, box-shadow .1s ease; }
+.heatmap-cell:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--accent-text), 0 4px 12px rgba(0,0,0,0.25); z-index: 20; }
+.heatmap-popover { position: absolute; left: 50%; bottom: calc(100% + 8px); min-width: 190px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--bg-3) 96%, black); color: var(--ink-dim); box-shadow: var(--shadow-pop); font: 500 11px/1.45 var(--font-mono); opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(4px); transition: opacity .12s ease, transform .12s ease; }
+/* A 190 px bubble centred on a ~10 px cell overhangs by 90 px on each side. On
+   the outermost weeks that took it past the content area and `overflow: auto`
+   on .win__main clipped it. The edge columns align to their own edge rather
+   than to the centre. */
+.heatmap-week:first-child .heatmap-popover,
+.heatmap-week:nth-child(2) .heatmap-popover { left: 0; transform: translateX(-6px) translateY(4px); }
+.heatmap-week:first-child .heatmap-cell:hover .heatmap-popover,
+.heatmap-week:nth-child(2) .heatmap-cell:hover .heatmap-popover { transform: translateX(-6px) translateY(0); }
+.heatmap-week:last-child .heatmap-popover,
+.heatmap-week:nth-last-child(2) .heatmap-popover { left: auto; right: 0; transform: translateX(6px) translateY(4px); }
+.heatmap-week:last-child .heatmap-cell:hover .heatmap-popover,
+.heatmap-week:nth-last-child(2) .heatmap-cell:hover .heatmap-popover { transform: translateX(6px) translateY(0); }
+/* The tail stays above its own cell rather than under the middle of the
+   shifted bubble. */
+.heatmap-week:first-child .heatmap-popover::after,
+.heatmap-week:nth-child(2) .heatmap-popover::after { left: 12px; }
+.heatmap-week:last-child .heatmap-popover::after,
+.heatmap-week:nth-last-child(2) .heatmap-popover::after { left: auto; right: 6px; }
+.heatmap-popover::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; background: inherit; border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); transform: translate(-50%, -4px) rotate(45deg); }
+.heatmap-cell:hover .heatmap-popover { opacity: 1; transform: translateX(-50%) translateY(0); }
+.heatmap-popover__title { color: var(--ink); font: 700 12px/1.25 var(--font-sans); margin-bottom: 6px; }
+
+@media (max-width: 980px) {
+  .main-body { padding-left: 22px; padding-right: 22px; }
+  .custom-select--language { width: min(100%, 190px); }
+}
+
+@media (max-width: 820px) {
+  .win__layout, .titlebar, .win.collapsed .titlebar { grid-template-columns: 72px 1fr; }
+  .nav__group, .nav__item span:nth-child(2), .nav__count, .sidebar-footer, .theme-toggle__text, .theme-toggle__value, .sidebar-brand__name { display: none; }
+  .sidebar-brand { justify-content: center; gap: 0; padding: 0; }
+  .sidebar-brand > .hint-anchor { margin-left: 0; }
+  .nav__group-items, .nav__group-items[data-collapsed="true"] { grid-template-rows: 1fr; opacity: 1; }
+  .nav__item { justify-content: center; gap: 0; padding: 0; }
+  .sidebar-actions { padding: 0 12px 12px; }
+  .theme-toggle { justify-content: center; padding: 0; }
+  .main-body { padding-left: 18px; padding-right: 18px; }
+  .setting { grid-template-columns: 1fr; gap: 10px; }
+  .mic-control { display: grid; grid-template-columns: minmax(0, 1fr) var(--control-h) var(--control-h); }
+  .mic-control .custom-select--mic { width: 100%; flex: initial; }
+  .mic-status-chip { grid-column: 1 / -1; margin-left: 0; justify-self: start; }
+  .mic-meter { grid-column: 1 / -1; flex-basis: auto; }
+}
+
+/* AI page — profile list (compact rows) */
+/* The active profile on «LLM-обработка»: a picker, its key state and the test
+   button in one row. */
+.active-profile { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* The picker is the only part of the row allowed to give up width. A button
+   is a flex item like any other, and while it could shrink, its centred
+   content was pushed off-centre by the overflow long before the row wrapped. */
+.active-profile > *, .active-profile .hint-anchor, .active-profile .btn { flex: 0 0 auto; }
+.active-profile__pick { flex: 1 1 260px; min-width: 200px; }
+/* The caption of a profile picker, wherever one stands. */
+.picker-label { font: 600 10px/1 var(--font-mono); color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+/* The profile the mode above will be routed through. */
+.ai-mode-grid + .active-profile,
+.ai-mode-grid + .list-empty { margin-top: 14px; }
+
+/* Model combobox — text input with dropdown suggestions */
+.combobox { position: relative; }
+/* The chevron opens the list with the cursor already in its search box; the
+   field keeps the cursor — and the id — to itself. */
+.combobox__toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; }
+.combobox > .field { padding-right: 32px; }
+
+/* Modal / wizard */
+.modal-overlay, .feedback-dialog::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(2px); }
+.modal-overlay { position: fixed; inset: 0; display: grid; place-items: center; z-index: 1000; padding: 20px; font-family: var(--font-sans); color: var(--ink); box-sizing: border-box; }
+.modal-overlay * { box-sizing: border-box; }
+/* The container takes initial focus for reading; keyboard controls retain
+   their own focus-visible indicators. */
+.modal { width: min(560px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; background: var(--bg-3); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); overflow: hidden; outline: none; }
+/* The wizard shows a catalog, not a form: at 560px the cards were narrow
+   enough that the logos read as decoration rather than as marks you pick by. */
+.modal--wide { width: min(820px, 100%); }
+/* A one-sentence question: small on purpose. */
+.modal--ask { width: min(420px, 100%); }
+.modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+/* The step counter sits beside the title: three words did not need a second
+   line of head, and the wizard has 710px of window at its smallest. */
+.modal__title { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex-wrap: wrap; }
+/* The head gives up its border to the progress strip below — see .wizard-steps. */
+.modal__head--flush { border-bottom: 0; }
+.modal__head h2 { margin: 0; font: 600 14px/1.2 var(--font-sans); }
+.modal__head .sub { font: 500 11px/1 var(--font-mono); color: var(--ink-mute); }
+.modal__close { appearance: none; width: 28px; height: 28px; border-radius: var(--radius-sm); border: 0; background: transparent; color: var(--ink-dim); cursor: pointer; display: grid; place-items: center; }
+.modal__close:hover:not(:disabled) { background: var(--bg-2); color: var(--ink); }
+.modal__body { padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.modal__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--bg-3); }
+/* The divider under the head IS the progress track: three segments edge to
+   edge in the border colour, so an untouched wizard shows a plain line and
+   the fill reads on it. As its own row the strip sat on top of that border —
+   two rules 3px apart, one of them cut into thirds. */
+.wizard-steps { display: flex; }
+.wizard-step { flex: 1 1 0; height: 2px; background: var(--line); }
+.wizard-step[data-active="true"] { background: var(--accent); }
+.wizard-step[data-done="true"] { background: var(--ok); }
+.wizard-label { font: 500 11px/1 var(--font-mono); color: var(--ink-mute); letter-spacing: 0.04em; text-transform: uppercase; }
+/* A caption and the cards under it are one thing; the modal body gap is for
+   the space between such things, not inside them. */
+.wizard-section { display: grid; gap: 8px; }
+/* The query is three letters, not a sentence. Full width, the field only
+   pushed the catalog further down a window that is 710px tall at its
+   smallest — and `.input-search`s own `flex: 1` grew it down the column. */
+.wizard-search { flex: 0 0 auto; max-width: 280px; }
+/* `auto-fill` instead of fixed columns: the grid uses whatever width the modal
+   has and folds back on a narrow window. Every shelf shares one column width,
+   so the cards line up from one heading to the next. The list scrolls with the
+   rest of the body — its own `max-height` put a second scrollbar inside an
+   already scrolling area. */
+.wizard-provider-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.wizard-provider-card { appearance: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 11px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-3); color: var(--ink); text-align: left; cursor: pointer; }
+.wizard-provider-card:hover:not(:disabled) { background: var(--bg-2); border-color: var(--line-strong); }
+/* `--border-accent` is an alias of `--accent-soft-2`, so a 1px border plus a
+   3px halo of it made 4px of the same translucent orange — a fog with no edge
+   anywhere in it. One thin line at full strength reads as «выбрано» faster. */
+.wizard-provider-card[data-selected="true"] { border-color: var(--ring-color); background: var(--bg-2); box-shadow: var(--ring); }
+.wizard-provider-card .name { font: 600 12px/1.15 var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wizard-provider-card .meta { font: 500 10px/1.2 var(--font-mono); color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
+/* The blank is not a brand: a dashed border says «здесь ничего не заполнено
+   заранее» without inventing a second card shape for it. */
+.wizard-provider-card--custom { border-style: dashed; }
+.wizard-provider-card--custom[data-selected="true"] { border-style: solid; }
+.wizard-provider-card--custom .meta, .wizard-provider-card .meta--caption { font-family: var(--font-sans); white-space: normal; }
+/* The usual .checkbox, in a frame: on the key step this line stands in for the
+   field it hides, so it has to carry the same weight. */
+.wizard-check { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.wizard-check .checkbox { margin-top: 1px; }
+.wizard-check .name { display: block; font: 600 12px/1.2 var(--font-sans); }
+.wizard-check .meta { display: block; font: 500 11px/1.35 var(--font-sans); color: var(--ink-mute); margin-top: 4px; }
+/* The address sits right under the card that is already ringed, and a field
+   ringed on top of it made the step look like one long error. The caret is
+   enough here: the field is focused the moment the blank is picked, and it is
+   the only input on the screen. */
+.wizard-url-field:focus { border-color: var(--line-strong); box-shadow: none; }
+/* A caption over its field. */
+.wizard-field { display: grid; gap: 6px; }
+
+/* A brand mark on its tile, or the app's own icon where there is no mark. */
+.logo-mark { display: grid; place-items: center; flex: 0 0 auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-4); }
+.logo-mark--brand { background: var(--logo-tile); box-shadow: var(--shadow-card); }
+.logo-mark img { display: block; object-fit: contain; }
+
+/* The verdict on a value being typed. An empty field has not been got wrong
+   yet, so its line is a hint rather than an error. */
+.field-check { font: 500 12px/1.4 var(--font-sans); color: var(--ink-mute); }
+.field-check[data-tone="error"] { color: var(--err); }
+.field-check[data-tone="warn"] { color: var(--warn); }
+
+/* Transcribing an audio file is its own zone, not a button in the common row.
+
+   Higher up the card text is entered, here speech is: two different entrances
+   into processing, and a border separates them more honestly than a second row
+   of buttons. The dashes and the `data-active` highlight say a file can be
+   dropped here. */
+.audio-drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  transition: border-color .12s ease, background .12s ease;
+}
+.audio-drop[data-active="true"] { border-color: var(--accent); border-style: solid; background: var(--accent-soft); }
+.audio-drop[data-busy="true"] { border-style: solid; }
+
+.audio-drop__mark {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-4);
+  border: 1px solid var(--line);
+  color: var(--ink-mute);
+  display: grid; place-items: center;
+}
+.audio-drop[data-active="true"] .audio-drop__mark { background: var(--accent-soft-2); border-color: var(--accent-soft-2); color: var(--accent-text); }
+
+.audio-drop__copy { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.audio-drop__copy strong { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font: 600 12.5px/1.25 var(--font-sans); color: var(--ink); }
+.audio-drop__note { font: 400 11px/1.3 var(--font-sans); color: var(--ink-mute); }
+.audio-drop[data-active="true"] .audio-drop__note { color: var(--accent-text); }
+
+.audio-drop__actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+
+.audio-drop__formats {
+  font: 500 10.5px/1.3 var(--font-mono);
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 620px) {
+  .audio-drop { flex-wrap: wrap; }
+  .audio-drop__actions { margin-left: 42px; }
+}
+
+/* The sidebar status dot. Its colour comes inline as `color`, so the rings and
+   the arc follow whatever state it shows. */
+.status-dot { position: relative; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status-dot::after { content: ""; position: absolute; border-radius: 50%; }
+.status-dot[data-motion="pulse"]::after { inset: 0; animation: status-pulse 1.4s ease-out infinite; }
+.status-dot[data-motion="spin"]::after { inset: -4px; border: 1.5px solid transparent; border-top-color: currentColor; animation: spin .9s linear infinite; }
+@keyframes status-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); } 100% { box-shadow: 0 0 0 7px color-mix(in srgb, currentColor 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .status-dot::after { animation: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes progress-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+@keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px rgba(74,222,128,0.16); } 50% { box-shadow: 0 0 0 5px rgba(74,222,128,0.16); } }
+
+/* ================================================================
+   Redesign additions (Stage 1)
+   ================================================================ */
+
+/* Collapsing the sidebar is a button in the logo row.
+
+   It used to be a circle riding the panel's edge: absolute on top of the line,
+   it belonged neither to the sidebar nor to the content and read as page-level
+   navigation. A button inside the object it controls raises no such question.
+   It is always visible, in both states, and with the same glyph: an element you
+   must first find by hovering will not be found. */
+.sidebar-brand__toggle {
+  appearance: none;
+  position: relative;
+  width: 26px; height: 26px;
+  padding: 0;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-mute);
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.sidebar-brand__toggle:hover:not(:disabled) { background: var(--bg-3); border-color: var(--line-strong); color: var(--ink); }
+.sidebar-brand__toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* The button is wrapped in a Hint, so the flex item of the row is the hint's
+   anchor, not the button: the push to the right edge belongs on the anchor. */
+.sidebar-brand > .hint-anchor { margin-left: auto; flex: 0 0 auto; }
+
+/* JS-driven sidebar collapse (mirrors the 820px media-query rules
+   but triggered by the React state so the manual handle works too). */
+.win__layout.collapsed .nav__count { display: none; }
+/* Collapsing: the text fades first (120 ms), only then does the geometry move.
+   Expanding is the reverse — the panel opens and the captions appear in a place
+   already prepared. In neither direction does the text travel with the edge. */
+.win__layout.collapsed .nav__item span:nth-child(2),
+.win__layout.collapsed .theme-toggle__text,
+.win__layout.collapsed .theme-toggle__value,
+.win.collapsed .sidebar-brand__name { opacity: 0; transition: opacity .26s cubic-bezier(.4,0,.7,1); }
+/* A group heading fades faster than the rest: its height collapses right
+   after, and text that survived that long would be squashed vertically. */
+.win__layout.collapsed .nav__group span { opacity: 0; transition: opacity .16s ease; }
+/* A group heading collapses in height — otherwise the collapsed rail would be
+   left with empty stripes where the captions used to be. */
+.win__layout.collapsed .nav__group { height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; pointer-events: none; transition: height .4s cubic-bezier(.6,.04,.24,1) .16s, padding .4s cubic-bezier(.6,.04,.24,1) .16s, opacity .16s ease; }
+.win.collapsed .sidebar-brand { padding: 0 12px; gap: 0; transition: padding .4s cubic-bezier(.6,.04,.24,1); }
+
+.win__layout.collapsed .nav__group-items,
+.win__layout.collapsed .nav__group-items[data-collapsed="true"] { grid-template-rows: 1fr; opacity: 1; }
+
+.win__layout.collapsed .nav__item span:first-child { color: inherit; }
+
+/* ================================================================
+   Redesign additions (Stage 2) — page wrapper, pill, card head,
+   grid helpers, row-item. Names don't collide
+   with the legacy class set, so old pages continue to render
+   exactly as before.
+   ================================================================ */
+
+/* Page wrapper — replaces `.main-header` + `.main-body` pair on redesigned screens */
+.page { flex: 0 0 auto; padding: 22px 28px 32px; max-width: 1400px; width: 100%; margin: 0 auto; min-height: 0; }
+
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+.page-header__main { min-width: 0; }
+.page-title { font: 600 26px/1.1 var(--font-sans); margin: 0; letter-spacing: -0.02em; color: var(--ink); }
+.page-sub { color: var(--ink-mute); margin: 4px 0 0; font: 400 13px/1.45 var(--font-sans); }
+.page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Section label (mono uppercase) — parallel to legacy .section-title */
+.section-label { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); margin: 18px 0 10px; display: flex; align-items: center; gap: 5px; }
+
+/* The heading row of a card: title (with its optional icon and hint) on the
+   left, actions on the right. It was written out at every site as an inline
+   flex with a hand-typed `600 14px/1.2` — in three different shapes. */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.card-head__text { min-width: 0; }
+.card-head__title { margin: 0; font: 600 14px/1.2 var(--font-sans); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.card-head__icon { display: flex; color: var(--accent-text); }
+.card-head__sub { margin: 2px 0 0; font: 400 11.5px/1.3 var(--font-sans); color: var(--ink-mute); }
+.card-head__actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* Card icon — bit used inside the existing .card */
+.card-icon { width: 32px; height: 32px; border-radius: var(--radius-sm); background: var(--bg-4); border: 1px solid var(--line-strong); display: grid; place-items: center; color: var(--accent); flex-shrink: 0; }
+
+/* Card variants */
+.card.accent { border-color: var(--accent-soft-2); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg-3) 70%); }
+button.card { appearance: none; font: inherit; color: inherit; }
+
+/* Pill — softer/rounder alt to legacy .tag, with semantic color variants and optional dot */
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-sm); font: 500 11.5px/1.7 var(--font-sans); background: var(--bg-4); color: var(--ink-dim); border: 1px solid var(--line); white-space: nowrap; }
+/* The border is derived from the status colour itself: the literals here were
+   dark-on-dark and gave an alien tint on a light background. */
+.pill.ok    { background: var(--ok-soft);   color: var(--ok);   border-color: color-mix(in srgb, var(--ok) 25%, transparent); }
+.pill.warn  { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+.pill.err   { background: var(--err-soft);  color: var(--err);  border-color: color-mix(in srgb, var(--err) 25%, transparent); }
+.pill.info  { background: var(--info-soft); color: var(--info); border-color: color-mix(in srgb, var(--info) 25%, transparent); }
+.pill.accent { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent-soft-2); }
+.pill.ghost { background: transparent; border-color: var(--line); }
+.pill.mono  { font-family: var(--font-mono); font-size: 10.5px; }
+.pill.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* Layout helpers */
+.flex-row { display: flex; align-items: center; gap: 8px; }
+.flex-col { display: flex; flex-direction: column; gap: 8px; }
+.flex-grow { flex: 1; min-width: 0; }
+/* The preview result: the typed text again, with the changes marked. The
+   dashed edge keeps it from reading as a second input. */
+.preview-result {
+  margin-top: 10px; padding: 10px 12px;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--bg-3);
+  font: 400 13px/1.55 var(--font-sans); color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: break-word;
+}
+.preview-card__title { margin: 0; font: 600 14px/1.2 var(--font-sans); color: var(--ink); display: inline-flex; align-items: center; gap: 5px; }
+/* «До» and «После» label the two halves of the preview card. */
+.preview-card__step { margin: 12px 0 6px; font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-mute); }
+.preview-card__step--after { color: var(--accent-text); }
+.preview-card__step + .preview-result { margin-top: 0; }
+/* What fired, one row per block, labelled with the block's name. */
+.preview-matches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.preview-matches__label { font: 500 11px/1 var(--font-sans); color: var(--ink-mute); min-width: 56px; }
+
+/* The padding step for `.page` at 1100 px is gone. It came from web layout,
+   where a window can be 320 px and the padding has to shrink; the app's window
+   is never narrower than 1000 px (`minWidth` in tauri.conf.json), and 1100 fell
+   not into a narrow edge case but into the middle of an ordinary working size.
+   The jump was visible in full — the whole page shifted 4 px down and 6 right —
+   while the gain was those very 6 px on each side.
+   The 820 px step is kept: it is below the minimum window width and therefore
+   never fires, but it describes the behaviour should that minimum ever be
+   lowered. */
+@media (max-width: 820px) { .page { padding: 16px 16px 24px; } }
+
+/* Search input wrapper — input with leading icon */
+.input-search { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+.input-search > .field { padding-left: 32px; }
+.input-search > .input-search__icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--ink-mute); pointer-events: none; display: inline-flex; }
+
+/* A clear button lives inside the field, so it needs the room for it. */
+.input-search--clearable > .field { padding-right: 32px; }
+.input-search__clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+
+/* One search for the whole page, above both lists. */
+.page-search { max-width: 420px; margin-bottom: 14px; }
+
+.row-menu { display: inline-flex; flex-shrink: 0; }
+
+/* A field that will not be saved as it stands says so where it is edited. */
+.set-warn {
+  margin-top: 8px; padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  font: 500 11.5px/1.4 var(--font-sans); color: var(--ink);
+}
+
+/* Page-level fade-in for screen swaps */
+.page > *, .main-body > * { animation: fade-in .25s ease both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* Pulse halo for dot-pills with status (ok/accent/info) — subtle attention cue */
+.pill.ok.dot::before { animation: pulse-dot-ok 2.4s ease-in-out infinite; }
+.pill.accent.dot::before { animation: pulse-dot-accent 2.4s ease-in-out infinite; }
+@keyframes pulse-dot-ok {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  50%      { box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22); }
+}
+@keyframes pulse-dot-accent {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50%      { box-shadow: 0 0 0 3px var(--accent-soft-2); }
+}
+
+/* Wide-screen breathing room — allow .page to expand on very wide screens */
+@media (min-width: 1920px) { .page { max-width: 1600px; } }
+@media (min-width: 2400px) { .page { max-width: 1720px; } }
+
+/* ================================================================
+   Redesign additions (Stage 3) — dense rows with vertical dividers
+   (used by SettingsPage: capture-row, lang-row, behavior-row).
+   ================================================================ */
+
+.set-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* A caption's height does not depend on whether it has a hint: the «i» icon is
+   14 px tall and the text is 11.5, and without this line neighbouring cells in a
+   row started their controls at different heights. That is what pulled «Язык
+   речи» apart from «Язык интерфейса» and «Горячая клавиша» from «Режим
+   записи» — everywhere one cell of a pair has a hint. */
+.set-label { font: 500 11.5px/1 var(--font-sans); color: var(--ink-mute); display: inline-flex; align-items: center; gap: 5px; min-height: 14px; }
+/* Captions on checkboxes and selects inside rows are set like .set-label: two
+   different caption sizes in one row read as a layout fault. We keep them in a
+   single rule so the size does not have to be edited in four places. */
+.behavior-row__paste-options .checkbox-row,
+.behavior-row__duck .checkbox-row,
+.advanced__autostart-row .checkbox-row,
+.advanced__recordings-row .checkbox-row,
+.advanced__recordings-caption,
+.overlay-settings .checkbox-row,
+.sound-feedback-control__label,
+.sound-cues__label { font: 500 11.5px/1 var(--font-sans); color: var(--ink-mute); }
+
+/* Text for the screen reader only: it takes no space in the flow, so it can
+   voice what the screen shows with an icon or a colour. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Hairline vertical divider between cells in dense rows */
+.vrule { width: 1px; background: var(--line-soft); align-self: stretch; margin: 4px 0; flex: 0 0 auto; }
+
+.behavior-row, .lang-row {
+  display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap;
+}
+/* The behaviour row is one line, set left to right.
+   Neither of the two previous approaches survives, on purpose. With flex-grow on
+   the cells the groups spread across the whole card with emptiness between them;
+   with a grid and breakpoints the columns lined up under one another and gave
+   the same emptiness, only on a schedule. Here no group grows: the row takes
+   exactly as much as its content takes.
+   It wraps by groups too — a whole cell moves to the second line rather than
+   tearing in the middle — and that only happens on a narrow window. */
+.behavior-row--primary {
+  align-items: center;
+  gap: 10px 12px;
+}
+/* The cells do not grow (otherwise air appears between them) but they can
+   shrink: that is the only relief valve if a translation turns out longer than
+   the Russian. */
+.behavior-row--primary > .set-cell { flex: 0 1 auto; }
+/* Two cells and a hairline between them. There used to be five columns — a
+   trace of a third cell with the model picker that moved to its own page: two
+   spare tracks stayed empty and took a third of the width, which is why
+   «Удерживать» did not fit in the switch and spilled past its border.
+   The mode switch itself does not inherit the column width: it is `inline-flex`
+   and is measured by its own words — like «Язык интерфейса» a row below. While
+   it stretched across the whole column and the buttons split it evenly
+   (`flex: 1 1 0`), the backdrop under the selected mode changed width with every
+   pixel of the window size; width by content has no such dependency at all. */
+.capture-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: stretch;
+}
+/* In these three rows the switch stands next to full-size controls and must
+   match their height. Around a segment there is 3px of padding and 1px of border
+   on each side — those are subtracted so the segment does not fall behind
+   --control-h if that is ever changed. The backdrop follows on its own: its
+   height is set by its edges, not by a number. */
+.capture-row__recording-mode .segmented__option,
+.lang-row__ui-language .segmented__option,
+.device-picker .segmented__option { height: calc(var(--control-h) - 8px); }
+/* The languages are two narrow controls. Stretching each to half the card
+   would mean pouring emptiness into the buttons; the content sets the width. */
+.lang-row > .set-cell { flex: 0 0 auto; min-width: 150px; }
+/* The row's cells carry `min-width: 0` from `.set-cell`, that is they shrink
+   below their content width. With `nowrap` on the whole cell the content did not
+   shrink but spilled past its bounds and overlapped the neighbour; the captions
+   are unbreakable one by one instead. The paste options stand one under the
+   other: side by side, the second one pushed the rest of the row onto a second
+   line even on a wide window. */
+.behavior-row__paste-options {
+  align-items: flex-start;
+  gap: 8px;
+}
+.behavior-row__paste-options .checkbox-row { white-space: nowrap; }
+.behavior-row__permission {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pad-2);
+  margin-left: 24px;
+  font: 400 11.5px/1.35 var(--font-sans);
+  color: var(--ink-dim);
+}
+.behavior-row__paste-error { max-width: 32ch; overflow-wrap: anywhere; }
+/* Ducking: the caption, the test button and its status live on one line, so
+   this cell is horizontal rather than a column like the rest. */
+.behavior-row__duck {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+}
+.behavior-row__duck .checkbox-row { white-space: nowrap; }
+/* The test button and its status: the space is always occupied and only
+   visibility is toggled — otherwise turning ducking on changed the card's
+   height. The status is ellipsised so a long error does not wrap the line. */
+.behavior-row__duck-button { height: 26px; width: 26px; padding: 0; justify-content: center; flex: 0 0 auto; }
+.behavior-row__duck-button[data-visible="false"] { visibility: hidden; }
+.behavior-row__duck-button[data-state="done"] { color: var(--ok); }
+.behavior-row__duck-button[data-state="error"] { color: var(--err); }
+/* The only cell in the row with a fixed-width control. A caption slipping onto
+   a line above the select would change the height of the whole card. */
+.sound-feedback-control { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: nowrap; }
+.sound-feedback-control__label { white-space: nowrap; }
+/* The width fits the longest option — «Выключено» / «Off». Measured: at 112px
+   it is already ellipsised, so 118 is the minimum plus a pixel of rounding
+   slack, not an arbitrary number. */
+.set-cell .custom-select.custom-select--sound-theme { width: 124px; max-width: 124px; }
+.sound-feedback-control__tune[aria-expanded="true"] { color: var(--accent-text); background: var(--accent-soft); }
+
+/* Volume sliders. A thin track and a plain thumb: the value is a loudness,
+   not a colour, so unlike the palette sliders the track draws no scale. */
+.volume-slider { -webkit-appearance: none; appearance: none; width: 80px; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+.volume-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--bg-5); }
+.volume-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--ink-dim); }
+.volume-slider:hover:not(:disabled)::-webkit-slider-thumb { background: var(--ink); }
+.volume-slider:disabled { opacity: .5; cursor: default; }
+.volume-slider:focus-visible { outline: none; }
+.volume-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--ring); }
+
+/* Per-cue sounds: a whole line of the wrapping behaviour row, laid out as one
+   grid so the four selects and sliders line up under each other. */
+.behavior-row__sound-cues {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: max-content 168px 140px max-content;
+  justify-content: start;
+  align-items: center;
+  gap: 6px 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.sound-cues__row { display: contents; }
+.sound-cues__label { white-space: nowrap; }
+.behavior-row__sound-cues .volume-slider { width: 100%; }
+.sound-cues__error { grid-column: 2 / -1; font-size: 11.5px; color: var(--err); }
+
+.device-picker { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+/* A settings row is measured against the card, not the window: the sidebar
+   takes its two hundred-odd pixels from it, and a media query does not see that
+   difference — with one, at the minimum window width the row ran off the right
+   edge with the sidebar open and folded too early with it closed. */
+.card.advanced { container-type: inline-size; }
+.advanced__main-row {
+  display: grid;
+  /* Columns by content rather than by fractions. Fractions handed the width to
+     the wrong ones: the narrowest setting — GPU/CPU — got the largest share,
+     while «Хранить историю» was short of its 245 px and «1000 записей» jumped
+     to a second line. `auto` gives each exactly its own width.
+     The free space then piles up at the end of the row instead of spreading
+     through the gaps: the separator is a hairline, and fifty pixels of emptiness
+     on each side of it read not as "between the settings" but as "something got
+     lost here". Both checkbox rows below are built the same way — tight on the
+     left, free space on the right. */
+  grid-template-columns: auto 1px auto 1px auto 1px auto 1px auto;
+  justify-content: start;
+  column-gap: 16px;
+  row-gap: 14px;
+  align-items: stretch;
+  margin-top: 14px;
+}
+.advanced__history-cell { width: max-content; max-width: 100%; justify-self: center; }
+/* A narrow card: five settings do not fit on one row. Three columns remain
+   and the last two settings move to a second row. The separator before the
+   first of them is taken out of the flow rather than hidden by visibility:
+   otherwise it would occupy the first column of the second row and the
+   setting the second. */
+@container (max-width: 920px) {
+  .advanced__main-row { grid-template-columns: auto 1px auto 1px auto; }
+  .advanced__unload-rule { display: none; }
+}
+
+/* The auto-paste clarifications and the "set once and forget" toggles are set
+   alike: they are adjacent rows of one block, not sections of differing
+   weight. */
+.advanced__paste-row {
+  display: flex;
+  align-items: center;
+  gap: 10px 28px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.advanced__paste-row .checkbox-row { font: 500 11.5px/1 var(--font-sans); color: var(--ink-mute); }
+
+.advanced__autostart-row,
+.advanced__recordings-row {
+  display: flex;
+  align-items: center;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.advanced__recordings-keep { display: inline-flex; align-items: center; gap: 8px; }
+.advanced__recordings-keep .custom-select { width: 150px; max-width: 150px; }
+.advanced__recordings-size { font: 500 11px/1 var(--font-mono); color: var(--ink-faint); }
+
+/* Collapsible sections on the settings page. */
+.advanced > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font: 500 11.5px/1 var(--font-sans); color: var(--ink-mute); user-select: none; outline: none; }
+.advanced > summary::-webkit-details-marker { display: none; }
+.advanced > summary:hover:not(:disabled),
+.advanced > summary:focus-visible { color: var(--ink); }
+.advanced > summary svg { transform: rotate(-90deg); transition: transform 160ms ease; }
+.advanced[open] > summary svg { transform: none; }
+
+/* Pickers inside a set-cell take full width of the cell */
+.set-cell .custom-select { width: 100%; max-width: none; }
+.set-cell .hotkey-display { flex-wrap: wrap; }
+.capture-row .hotkey-display { flex-wrap: nowrap; }
+/* …except the speech language: the content there is short, and the cell's full
+   width turns into an empty strip to the right of the caption. */
+.lang-row .custom-select--language { width: 100%; max-width: 210px; }
+/* …and except the unload delay. The width fits the longest option — «Никогда»
+   / «Never»: 13px/500 gives it ~62px, plus 40px for padding and the chevron. A
+   select spanning the column would be twice as wide as its own text. The rule
+   sits here rather than next to the cell itself: above it `.set-cell
+   .custom-select` with the same specificity restores the column width. */
+.advanced__unload-cell .custom-select { width: 104px; max-width: 104px; }
+/* «Без ограничения» / «No limit» is the longest item here. */
+.advanced__limit-cell .custom-select { width: 150px; max-width: 150px; }
+
+@media (max-width: 900px) {
+  .vrule { display: none; }
+  .capture-row { display: flex; flex-direction: column; gap: 14px; }
+  .capture-row > .set-cell,
+  .lang-row > .set-cell { flex: 1 1 100% !important; }
+  .behavior-row__paste-options .checkbox-row,
+  .behavior-row__duck .checkbox-row { white-space: normal; }
+  .device-picker { flex-wrap: wrap; }
+  .advanced__main-row { display: flex; flex-direction: column; gap: 14px; }
+  .advanced__history-cell { width: 100%; justify-self: stretch; }
+}
+
+/* ================================================================
+   Redesign additions (Stage 4) — providers list (dense rows + expansion)
+   ================================================================ */
+
+.prov-list-card { padding: 0; overflow: hidden; }
+
+.prov-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; cursor: pointer;
+  transition: background .12s;
+  min-height: 48px;
+  background: transparent; border: 0; width: 100%; text-align: left;
+  color: inherit; font: inherit;
+}
+.prov-row:hover:not(:disabled) { background: var(--bg-4); }
+.prov-row + .prov-row { border-top: 1px solid var(--line-soft); }
+.prov-chev { transition: transform .18s, color .12s; display: inline-flex; flex-shrink: 0; }
+.prov-chev[data-open="true"] { transform: rotate(90deg); color: var(--accent); }
+.prov-chev[data-open="false"] { color: var(--ink-faint); }
+
+.prov-id {
+  display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px;
+}
+.prov-id__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.prov-id__name { font: 600 13.5px/1 var(--font-sans); white-space: nowrap; color: var(--ink); }
+.prov-id__sub { font: 500 10.5px/1.2 var(--font-mono); color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.prov-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+.prov-exp {
+  padding: 12px 14px 14px 40px;
+  background: var(--bg-2);
+  border-top: 1px solid var(--line-soft);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.prov-exp-grid { display: flex; gap: 14px; flex-wrap: wrap; }
+.prov-exp-grid > .set-cell { flex: 1 1 0; min-width: 190px; max-width: 300px; }
+.prov-exp > .set-cell { max-width: 420px; }
+.profile-url-saved { color: var(--ok); }
+.prov-exp__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+/* «This profile is the one in use» — a statement, in the same green as the dot
+   in the list, not a button that cannot be pressed. */
+.prov-exp__active { display: inline-flex; align-items: center; gap: 6px; height: 34px; font: 500 12.5px/1 var(--font-sans); color: var(--ok); }
+.prov-exp__actions .grow { flex: 1 1 auto; }
+
+/* The list runs edge to edge with the same row rhythm as «Очистка» above it:
+   a card padding, a row padding and a button padding stacked up used to give
+   three short rows the height of a page. Notes and errors keep an inset. */
+.dictionary-library { display: grid; }
+.dictionary-library > p, .dictionary-library > .inline-error { margin: 10px 12px 0; }
+.parasite-modal { width: min(520px, calc(100vw - 2 * var(--pad-4))); }
+.parasite-body { padding: var(--pad-4); display: grid; gap: var(--pad-4); overflow-y: auto; min-height: 0; }
+.parasite-heading { margin: 0; font: 600 13px/1.2 var(--font-sans); color: var(--ink); }
+.parasite-set__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.parasite-note { margin: 2px 0 8px; font: 400 11.5px/1.4 var(--font-sans); color: var(--ink-mute); }
+/* Standing on its own between grid rows, the note carries no margin of its own. */
+.parasite-intro { margin: 0; }
+.parasite-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* One button in the footer: the shared rule spreads its children apart, which
+   would park a lone «Готово» on the left. */
+.parasite-modal .modal__foot { justify-content: flex-end; }
+/* A chip is a switch, not a label: it carries the pill's shape but has to look
+   pressable, and an "off" word has to read as off at a glance rather than by
+   comparing it with its neighbours. */
+.parasite-chip { cursor: pointer; font-size: 12px; transition: opacity .12s ease, border-color .12s ease; }
+.parasite-chip:hover { border-color: var(--line-strong); }
+.parasite-chip[data-off="true"] { text-decoration: line-through; opacity: .5; background: transparent; }
+/* Your own word is a chip you delete, not one you switch off, so it carries an
+   explicit × instead of taking the click on the whole body. */
+.parasite-chip--own { cursor: default; padding-right: 4px; }
+.parasite-chip__remove { appearance: none; border: 0; background: transparent; color: var(--ink-mute); cursor: pointer; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; padding: 0; }
+.parasite-chip__remove:hover { background: var(--bg-2); color: var(--err); }
+.dictionary-toolbar, .dictionary-row { display: flex; align-items: center; gap: var(--pad-3); }
+.dictionary-toolbar { justify-content: space-between; flex-wrap: wrap; }
+.dictionary-row { padding: 3px 12px 3px 4px; border-bottom: 1px solid var(--line-soft); }
+.dictionary-row:last-child { border-bottom: 0; }
+.dictionary-row .dictionary-note { font-size: 11.5px; line-height: 1.4; }
+.dictionary-open { display: grid; gap: 2px; flex: 1; min-width: 0; text-align: left; background: transparent; border: 0; color: var(--ink); cursor: pointer; padding: 5px 8px; border-radius: var(--radius-sm); }
+.dictionary-open:hover { background: var(--bg-4); }
+.dictionary-open:focus-visible { outline: none; box-shadow: var(--ring); }
+.dictionary-name { font: 500 13px/1.2 var(--font-sans); overflow-wrap: anywhere; }
+.dictionary-note { margin: 0; color: var(--ink-mute); font: 400 12px/1.5 var(--font-sans); overflow-wrap: anywhere; }
+.dictionary-fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.dictionary-fieldset:disabled { opacity: 0.65; }
+.dictionary-body { display: grid; gap: var(--pad-4); }
+.dictionary-modal { width: min(620px, calc(100vw - 2 * var(--pad-4))); max-height: calc(100vh - 2 * var(--pad-4)); }
+.dictionary-modal.modal--ask { width: min(340px, calc(100vw - 2 * var(--pad-4))); }
+.dictionary-modal .modal__head h2 { overflow-wrap: anywhere; min-width: 0; }
+.dictionary-modal .modal__body { overflow-y: auto; min-height: 0; }
+.dictionary-label { display: grid; gap: var(--pad-2); font: 500 12px/1.5 var(--font-sans); }
+.dictionary-label .field { width: 100%; }
+.dictionary-words { min-height: 180px; padding: var(--pad-3); resize: vertical; line-height: 1.5; }
+.dictionary-term-heading { display: flex; align-items: baseline; gap: var(--pad-2); }
+/* A set's terms, grouped by how they fire: a heading and one line of
+   explanation per group, then the terms as compact chips — a column with a
+   caption under every term was long and repeated itself. */
+.dictionary-term-list { display: grid; gap: var(--pad-4); align-content: start; }
+.dictionary-group { display: grid; gap: 6px; }
+.dictionary-group__title { margin: 0; font: 600 12.5px/1.3 var(--font-sans); color: var(--ink); display: flex; align-items: baseline; gap: 6px; }
+.dictionary-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.dictionary-chips .pill { font-size: 11.5px; }
+.dictionary-chip--hint { border-style: dashed; background: transparent; color: var(--ink-dim); }
+.dictionary-variants { display: grid; }
+.dictionary-variants__row { display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-top: 1px solid var(--line-soft); font-size: 12px; overflow-wrap: anywhere; }
+.dictionary-check { display: grid; gap: 6px; }
+.dictionary-check__result { margin: 0; display: grid; gap: 4px; font: 400 12px/1.5 var(--font-sans); }
+.dictionary-check__result > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dictionary-check__to { color: var(--ok); }
+
+/* A set open for reading scrolls its term list and nothing else, so the search
+   field and the heading stay in place while it does. The list reaches into the
+   body's right padding so its scrollbar runs along the edge of the dialog. */
+.dictionary-modal--view .modal__body { overflow: hidden; padding-bottom: 0; }
+.dictionary-modal--view .dictionary-fieldset { display: flex; flex-direction: column; min-height: 0; }
+.dictionary-modal--view .dictionary-fieldset > :not(.dictionary-term-list) { flex-shrink: 0; }
+.dictionary-modal--view .dictionary-term-list { overflow-y: auto; min-height: 0; max-height: 340px; margin-right: -18px; padding-right: 18px; }
+
+/* The discard question carries no header: the question is the body. */
+.dictionary-modal.modal--ask .modal__body { padding: var(--pad-4); }
+.dictionary-confirm-actions { justify-content: flex-end; flex-wrap: nowrap; gap: var(--pad-2); }
+.dictionary-confirm-actions .btn { white-space: nowrap; }
+.inline-error { color: var(--err); font: 400 12px/1.5 var(--font-sans); }
+.telemetry-explanation p { margin: 0 0 var(--pad-4); }
+.telemetry-explanation dl { margin: 0 0 var(--pad-5); }
+.telemetry-explanation dt { color: var(--ink); font-weight: 600; }
+.telemetry-explanation dd { margin: var(--pad-2) 0 var(--pad-4); color: var(--ink-dim); }
+.onboarding-fallback { display: grid; justify-items: center; gap: var(--pad-3); text-align: center; }
+.onboarding-fallback__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pad-3); }
+.dictionary-actions { flex-wrap: wrap; }
+
+/* «This one is in use» — the same dot in the profile list and in the key list.
+   It stands beside the provider mark, not in place of it: the active row used
+   to be the one row without a logo. */
+.row-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-faint); flex-shrink: 0; }
+.row-dot[data-active="true"] { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+
+@media (max-width: 800px) {
+  .prov-row { flex-wrap: wrap; }
+  .prov-meta { padding-left: 38px; }
+  .prov-exp { padding-left: 14px; }
+}
+
+/* ================================================================
+   Redesign additions (Stage 5) — API keys (toolbar + row-items)
+   ================================================================ */
+
+.keys-card { padding: 6px; }
+.keys-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+.keys-row + .keys-row { border-top: 1px solid var(--line-soft); }
+.keys-row__id { min-width: 200px; flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+.keys-row__title { font: 600 13.5px/1.2 var(--font-sans); color: var(--ink); }
+.keys-row__sub { font: 500 11px/1.3 var(--font-mono); color: var(--ink-mute); }
+.keys-row__chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.keys-row__mask { font: 500 11.5px/1 var(--font-mono); color: var(--ok); }
+.keys-row__actions { display: flex; gap: 4px; flex-shrink: 0; }
+.keys-row .icon-btn { appearance: none; border: 0; background: transparent; color: var(--ink-mute); width: 26px; height: 26px; border-radius: var(--radius-sm); display: grid; place-items: center; cursor: pointer; }
+.keys-row .icon-btn:hover:not(:disabled) { background: var(--bg-2); color: var(--ink); }
+/* The «показать ключ» button beside a key field. As a ghost button it was an
+   icon floating in the dark next to the input: no border, no surface, nothing
+   saying it could be pressed. Now it is a square button that stretches to the
+   height of the field it belongs to. */
+.field-reveal { flex: 0 0 auto; width: 34px; padding: 0; height: auto; align-self: stretch; }
+
+.keys-row__edit {
+  width: 100%; padding-top: 10px; margin-top: 2px;
+  border-top: 1px solid var(--line-soft);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.keys-row__edit-row { display: flex; gap: 6px; align-items: center; }
+.keys-row__edit-row .field { height: 30px; }
+
+/* The empty state of a list carries the action that fills it: «Добавить ключ»
+   used to be pulled up into the page header for exactly this case. */
+.list-empty {
+  padding: 18px; color: var(--ink-mute);
+  font: 400 12.5px/1.5 var(--font-sans);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.list-empty > span { flex: 1 1 260px; }
+
+@media (max-width: 700px) {
+  .keys-row { gap: 10px; }
+  .keys-row__actions { margin-left: auto; }
+}
+
+/* ================================================================
+   Redesign additions (Stage 7) — Stats (KPI tiles, charts, breakdown)
+   ================================================================ */
+
+/* One grid for all the tiles, not two. `auto-fit` was already here; what
+   changed is that the tiles stopped being split into two containers of five.
+   At a medium width each container produced a row of four with a lone fifth
+   beneath it (4/1/4/1); now the tiles run in order and the last row is the only
+   incomplete one. */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+  min-width: 0;
+}
+.stat.accent { background: var(--accent-soft); border-color: var(--accent-soft-2); }
+.stat__label {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 500 10.5px/1 var(--font-mono);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.stat__value {
+  font: 600 24px/1.05 var(--font-sans);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stat.accent .stat__value { color: var(--accent-text); }
+.stat__sub { font: 400 11.5px/1.4 var(--font-sans); color: var(--ink-mute); }
+/* The accent background is lighter than an ordinary card, and --ink-mute on it
+   no longer reaches 4.5 — on these tiles the secondary text moves up a tone. */
+.stat.accent .stat__label, .stat.accent .stat__sub { color: var(--ink-dim); }
+
+.stats-charts { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px; }
+.stats-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.chart-card__head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.chart-card__title { font: 600 13.5px/1.2 var(--font-sans); color: var(--ink); }
+.chart-card__sub { font: 400 11.5px/1.3 var(--font-sans); color: var(--ink-mute); margin-top: 2px; }
+.chart-legend { display: flex; gap: 12px; font: 500 11.5px/1 var(--font-sans); color: var(--ink-dim); align-items: center; flex-wrap: wrap; }
+.chart-legend__item { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend__swatch { width: 10px; height: 2px; border-radius: 1px; display: inline-block; }
+
+.chart-axis {
+  display: flex; justify-content: space-between;
+  font: 500 10.5px/1 var(--font-mono);
+  color: var(--ink-mute);
+  margin-top: 6px;
+}
+
+.bar-row { display: flex; align-items: flex-end; gap: 3px; height: 180px; }
+.bar-row__cell { flex: 1 1 0; border-radius: 2px; background: var(--bg-5); opacity: 0.7; min-height: 2px; }
+.bar-row__cell.active { background: var(--accent); opacity: 1; }
+
+.breakdown-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.breakdown-row:last-of-type { border-bottom: none; }
+.breakdown-row__label { font: 400 13px/1.3 var(--font-sans); color: var(--ink-dim); }
+.breakdown-row__value {
+  font: 500 13px/1.3 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.breakdown-row__value.tone-accent { color: var(--accent-text); }
+.breakdown-row__value.tone-info { color: var(--info); }
+.breakdown-row__value.tone-ok { color: var(--ok); }
+.breakdown-note {
+  font: 400 11.5px/1.5 var(--font-sans);
+  color: var(--ink-mute);
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 1100px) {
+  .stats-charts { grid-template-columns: 1fr; }
+  .stats-bottom { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   Redesign additions (Stage 8) — AiPage (mode cards, profile gradient)
+   ================================================================ */
+
+.ai-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.ai-mode-card {
+  appearance: none;
+  cursor: pointer;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-3);
+  color: var(--ink);
+  text-align: left;
+  display: flex; flex-direction: column; gap: 8px;
+  transition: border-color .15s, background .15s;
+}
+.ai-mode-card:hover:not(:disabled) { border-color: var(--accent-soft-2); }
+.ai-mode-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.ai-mode-card[data-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.ai-mode-card__head { display: flex; align-items: center; gap: 10px; }
+.ai-mode-card__icon {
+  flex: 0 0 auto;
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  background: var(--bg-4); display: grid; place-items: center;
+  color: var(--ink-mute);
+}
+.ai-mode-card[data-selected="true"] .ai-mode-card__icon {
+  background: var(--accent-soft-2);
+  color: var(--accent-text);
+}
+.ai-mode-card__title {
+  font: 600 13.5px/1.2 var(--font-sans);
+  color: var(--ink);
+}
+.ai-mode-card[data-selected="true"] .ai-mode-card__title { color: var(--accent-text); }
+
+/* Why a request cannot leave — under the route, and under the manual panel
+   when it runs on a profile of its own. A yellow pill of the same kind as «у
+   профиля свой промпт» further down the page. */
+.route-note {
+  display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap;
+  margin-top: 10px; padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--warn-soft);
+  border: 1px solid rgba(251,191,36,0.30);
+}
+
+/* Local-only mode: the profile and the prompt above are simply not used. Said
+   in words rather than by dimming the row — the profile can still be prepared
+   here, and a greyed control that answers clicks is its own puzzle. */
+/* The fold under the profile row: settings that are set once and then never
+   touched. Its own top rule, so an expanded block does not read as part of the
+   row that opened it.
+   Each field sits next to its own name. `.split-setting-grid`, which this
+   started as, puts the name in a `1fr` column and the field at the far edge of
+   it — half a card of blank in between — and draws a rule between the cells.
+   Three short settings in a row need neither the stretch nor the fences. */
+.route-advanced {
+  display: flex; flex-wrap: wrap; gap: 10px 26px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.route-advanced__cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.route-advanced__cell h3 { margin: 0; font: 500 13px/1.2 var(--font-sans); letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.route-advanced__unit { font: 500 12px/1 var(--font-sans); color: var(--ink-dim); }
+/* The cell may shrink to wrap; a number field must keep the width set for its digits. */
+.route-advanced__cell > .number-field { flex-shrink: 0; }
+
+.route-idle { margin: 10px 0 0; font: 400 11.5px/1.45 var(--font-sans); color: var(--ink-mute); }
+
+@media (max-width: 900px) {
+  .ai-mode-grid { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   «Обработка → Текст» — collapsible cards and a shared preview
+   ================================================================ */
+
+.text-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.fold { padding: 0; overflow: hidden; }
+
+.fold__head {
+  display: flex; align-items: center; gap: 10px;
+  /* A relief valve for a long translation: if the heading with its counter and
+     the switch do not fit on one line, the switch drops below rather than
+     ellipsising the heading down to nothing. It never fires in Russian or
+     English — only one switch is left on the right. */
+  flex-wrap: wrap; row-gap: 4px;
+  padding: 0 12px 0 0;
+  min-height: 44px;
+}
+
+/* The button takes all the free width so it is easy to hit; the switches lie
+   outside it — otherwise a click on a switch would collapse the card. */
+/* Three elements of the header are aligned into one row by two rules.
+   The text goes by baseline rather than by the centre of the boxes: the heading
+   has line-height 1 while the counter had 1.7, and centring boxes of different
+   heights put «0/0» above the heading's line — the eye aligns text by the bottom
+   of the letters.
+   The counter's line-height is set to one right here: its empty space below
+   stretched the row 4px past the heading, and the collapse chevron, centred on
+   that row, drifted below the text. Pills are not text and have no baseline to
+   share, so they stay centred. */
+.fold__toggle {
+  display: flex; align-items: baseline; gap: 8px;
+  flex: 1 1 auto; min-width: 0;
+  padding: 12px; margin: 0;
+  background: transparent; border: 0; cursor: pointer;
+  color: inherit; font: inherit; text-align: left;
+}
+.fold__toggle:hover .fold__title { color: var(--accent-text); }
+.fold__toggle .head-count { line-height: 1; }
+.fold__toggle > .pill { align-self: center; }
+.fold__chev { display: inline-flex; flex-shrink: 0; align-self: center; color: var(--ink-faint); transition: transform .18s, color .12s; }
+.fold__chev[data-open="true"] { transform: rotate(90deg); color: var(--accent); }
+/* It ellipsises rather than pushing its neighbours out: in a narrow column the
+   «Замены» header with two state pills stopped fitting and the button's content
+   ran over the switch on the right. */
+.fold__title { font: 600 13.5px/1 var(--font-sans); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* The counter beside the heading is a number, not a state: a pill around it
+   competed in weight with the heading itself and confused the count with the
+   state pills («активный», «не сохранено») that remain as bubbles nearby. */
+.head-count { font: 500 10.5px/1.7 var(--font-mono); color: var(--ink-dim); white-space: nowrap; flex-shrink: 0; }
+/* A prose summary («118 активных терминов») gives way before the heading: in a
+   narrow column it wrapped onto two lines while the heading ellipsised to «Слов…». */
+.fold__toggle > .dictionary-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1000 auto; }
+
+/* The hint sits beside the collapse button rather than inside it, for the same
+   reason the switches do: a click on it must not fold the card away. The button
+   keeps the free width; the hint follows its text. */
+.fold__heading { display: flex; align-items: center; flex: 1; min-width: 0; gap: var(--pad-2); }
+.fold__heading .fold__toggle { flex: 0 1 auto; padding-right: 0; }
+
+.fold__aside { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.fold__body { border-top: 1px solid var(--line-soft); }
+
+/* An inner list (cleanup rules, replacement rules) — a border of its own
+   inside an already drawn card would be a double one. */
+.fold__rows { border: 1px solid var(--line-soft); border-radius: var(--radius-sm); overflow: hidden; }
+.fold__body > .fold__rows { border: 0; border-radius: 0; }
+
+/* The breakpoint is lowered below the minimum window width (1000 px): it used
+   to coincide with it, and the page opened in a single column — at exactly the
+   size the app now launches in. The rule is kept in case minWidth is ever
+   lowered. */
+@media (max-width: 820px) {
+  .text-grid { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   «Интеграции» — provider profiles and key slots on one page
+   ================================================================ */
+
+/* The base rule for .icon-btn. The class used to be described only inside
+   .profile-row and .keys-row, so anywhere else it produced a bare WebView2
+   system button — alien next to .btn. */
+.icon-btn {
+  appearance: none; border: 0; background: transparent; color: var(--ink-mute);
+  width: 26px; height: 26px; border-radius: var(--radius-sm);
+  display: grid; place-items: center; cursor: pointer;
+  flex-shrink: 0;
+}
+.icon-btn:hover:not(:disabled) { background: var(--bg-2); color: var(--ink); }
+.icon-btn:disabled { opacity: .4; cursor: default; }
+
+/* A profile row is no longer one big button: a pencil, a copy, a delete and a
+   rename field go inside it, and a button inside a button is invalid. */
+.prov-row--split { padding-right: 8px; }
+.prov-row__main {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0; margin: 0;
+  background: transparent; border: 0; cursor: pointer;
+  color: inherit; font: inherit; text-align: left;
+}
+.prov-row__tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+.integrations-split { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+
+/* A section heading: the name, how many rows are under it, and the button that
+   adds one more. The same three parts in the same order for every list. */
+.section-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+.integrations-split > .section-head { margin-top: 0; }
+.section-head .section-label,
+.section-head__count { transform: translateY(0.5px); }
+.section-head .section-label { margin: 0; }
+.section-head__count { margin-right: auto; font: 500 11px/1 var(--font-mono); color: var(--ink-dim); }
+.section-head .btn { height: 30px; }
+
+/* Every control in the editor is one height and the three columns are one
+   width: a select 36px tall beside a 30px input and a 34px combobox read as
+   three unrelated things. */
+.prov-exp .field,
+.prov-exp .custom-select__button,
+.prov-exp .combobox .field,
+.prov-exp .btn { height: 34px; min-height: 34px; }
+.prov-exp .field.mono { font-size: 12px; }
+.model-field { display: flex; gap: 6px; align-items: center; }
+.model-field > .combobox { flex: 1 1 auto; min-width: 0; }
+.model-field > .hint-anchor { flex: 0 0 auto; }
+.model-field__reload { flex: 0 0 auto; padding: 0 9px; }
+
+.feedback-actions { flex-wrap: wrap; }
+.feedback-dialog { color: var(--ink); margin: auto; padding: 0; font-family: var(--font-sans); }
+.feedback-dialog:not([open]) { display: none; }
+.feedback-preview { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: var(--ink-mute); font-family: var(--font-mono); }
+
+.feedback-card { margin-top: 14px; }
+.feedback-card p, .feedback-dialog { font: 400 13px/1.5 var(--font-sans); }
+.feedback-dialog p, .feedback-preview { margin: 0; }
+.feedback-dialog .modal__head, .feedback-dialog .modal__foot { flex-shrink: 0; }
+
+/* Overlay preferences live only in the settings window. */
+.overlay-settings-grid { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+.overlay-settings-grid > .set-cell { flex: 1 1 150px; }
+.overlay-settings-hint { color: var(--ink-mute); font: 400 12px/1.5 var(--font-sans); margin: 12px 0; }
+.overlay-settings-error { color: var(--err); font: 400 12px/1.5 var(--font-sans); }
+/* Cells that hold a segmented control, the anchor pad or the offset field are
+   as wide as what is in them: stretched to the row they left a strip of empty
+   frame to the right of two buttons. */
+.overlay-settings-grid > .set-cell--auto { flex: 0 0 auto; align-items: flex-start; }
+.overlay-timer-cell { align-self: flex-end; min-height: 34px; justify-content: center; }
+.overlay-offset-cell .number-field { width: 104px; }
+.overlay-mini__close { display: grid; place-items: center; color: rgba(255, 255, 255, 0.84); }
+.overlay-offset-row { display: flex; align-items: center; gap: 6px; }
+.overlay-offset-row .btn { padding: 0; min-width: 34px; height: 34px; }
+
+/* Keep native logical geometry inside one scaled scene. The dark backdrop
+   matches the overlay surface in either settings theme. */
+.overlay-place-cell { margin: 18px 0 4px; gap: 10px; }
+.overlay-screen { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 100%; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line-soft); background: linear-gradient(160deg, #1b1a21, #0f0e13); overflow: hidden; }
+.overlay-screen__zone { position: relative; appearance: none; min-width: 0; padding: 0; margin: 4px; border: 1px dashed transparent; border-radius: var(--radius-sm); background: transparent; cursor: pointer; }
+.overlay-screen__zone:hover:not(:disabled) { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.03); }
+.overlay-screen__zone:disabled { cursor: default; }
+.overlay-screen__zone:focus-visible { outline: 2px solid var(--overlay-edge); outline-offset: -2px; }
+/* The dot marks an empty zone as a place the overlay can go: an area that does
+   nothing until hovered does not look clickable. */
+/* The nine places are marked without the pointer: the zones showed
+   nothing until hover, so the picker read as a dark sheet with one
+   outlined cell in it. The marks take the overlay's own colour — the
+   element already carries that palette for the preview inside it. */
+.overlay-screen__zone::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--overlay-edge); opacity: 0.3; transition: opacity 120ms ease; }
+.overlay-screen__zone:hover:not(:disabled)::after { opacity: 0.8; }
+.overlay-screen__zone:disabled::after { opacity: 0.14; }
+/* The fixed anchor zones stay clickable through the scaled scene. */
+.overlay-screen__scene { position: absolute; top: 0; left: 0; transform-origin: top left; pointer-events: none; }
+.overlay-screen__zone[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.overlay-screen__zone[aria-pressed="true"]::after { opacity: 0; }
+/* Mirror the native window, including its transparent margin around the shell. */
+.overlay-mini { position: absolute; display: flex; align-items: center; justify-content: center; width: 308px; height: 64px; }
+.overlay-mini[data-size="s"] { width: 280px; height: 60px; }
+.overlay-mini[data-size="l"] { width: 360px; height: 72px; }
+.overlay-mini[data-form="bead"] { width: 72px; height: 72px; }
+.overlay-mini[data-form="bead"][data-size="s"] { width: 64px; height: 64px; }
+.overlay-mini[data-form="bead"][data-size="l"] { width: 80px; height: 80px; }
+.overlay-mini[data-form="glow"] { width: 400px; height: 112px; }
+.overlay-mini[data-form="glow"][data-size="s"] { width: 360px; height: 100px; }
+.overlay-mini[data-form="glow"][data-size="l"] { width: 440px; height: 124px; }
+.overlay-mini__shell { display: block; width: 100%; max-width: 100%; height: 56px; border-radius: 999px; padding: 4px; background: linear-gradient(180deg, var(--overlay-shell-top), var(--overlay-shell-bottom)); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset; }
+.overlay-mini[data-size="s"] .overlay-mini__shell { height: 52px; }
+.overlay-mini[data-size="l"] .overlay-mini__shell { height: 64px; }
+.overlay-mini[data-form="bead"] .overlay-mini__shell { width: 64px; height: 64px; }
+.overlay-mini[data-form="bead"][data-size="s"] .overlay-mini__shell { width: 56px; height: 56px; }
+.overlay-mini[data-form="bead"][data-size="l"] .overlay-mini__shell { width: 72px; height: 72px; }
+.overlay-mini[data-form="glow"] .overlay-mini__shell { height: 104px; border-radius: 28px; }
+.overlay-mini[data-form="glow"][data-size="s"] .overlay-mini__shell { height: 92px; border-radius: 26px; }
+.overlay-mini[data-form="glow"][data-size="l"] .overlay-mini__shell { height: 116px; border-radius: 32px; }
+.overlay-mini__surface { position: relative; width: 100%; height: 100%; padding: 0 8px; border-radius: 999px; background: var(--overlay-surface); display: flex; align-items: center; gap: 8px; }
+.overlay-mini[data-size="l"] .overlay-mini__surface { padding-inline: 12px; }
+.overlay-mini[data-form="bead"] .overlay-mini__surface { padding: 0; }
+.overlay-mini[data-form="glow"] .overlay-mini__surface { flex-direction: column; align-items: stretch; justify-content: space-between; padding: 10px 12px 8px; border-radius: 24px; overflow: hidden; }
+.overlay-mini[data-form="glow"][data-size="s"] .overlay-mini__surface { border-radius: 22px; }
+.overlay-mini[data-form="glow"][data-size="l"] .overlay-mini__surface { border-radius: 28px; }
+.overlay-mini[data-form="glow"] .overlay-mini__surface::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  filter: blur(10px) saturate(1.2) brightness(1.1);
+  -webkit-mask-image: radial-gradient(ellipse 170px 64px at 50% 100%, #fff 0%, rgba(255,255,255,.5) 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 170px 64px at 50% 100%, #fff 0%, rgba(255,255,255,.5) 45%, transparent 100%);
+  background:
+    radial-gradient(ellipse 74px 46px at 50% calc(100% + 2px), rgb(255, 70, 120) 0%, transparent 70%),
+    radial-gradient(ellipse 54px 40px at calc(50% - 36px) calc(100% + 2px), rgb(60, 190, 255) 0%, transparent 70%),
+    radial-gradient(ellipse 54px 40px at calc(50% + 36px) calc(100% + 2px), rgb(175, 70, 255) 0%, transparent 70%),
+    radial-gradient(ellipse 48px 32px at calc(50% - 72px) calc(100% + 2px), rgb(60, 220, 130) 0%, transparent 70%),
+    radial-gradient(ellipse 48px 32px at calc(50% + 72px) calc(100% + 2px), rgb(255, 150, 40) 0%, transparent 70%);
+}
+.overlay-mini[data-form="glow"] .overlay-mini__copy { flex: 1; }
+.overlay-mini[data-form="glow"] .overlay-mini__bar { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+.overlay-mini__surface::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--overlay-edge); opacity: 0.25; }
+.overlay-mini__timer { height: 34px; min-width: 58px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--overlay-wave-mid) 14%, transparent); color: var(--overlay-wave-mid); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 700 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.overlay-mini__timer::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--overlay-wave-mid); }
+.overlay-mini__wave { flex: 1; height: 28px; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.overlay-mini__wave > span { width: 3px; border-radius: 4px; background: linear-gradient(180deg, var(--overlay-wave-top), var(--overlay-wave-mid) 55%, var(--overlay-wave-bottom)); }
+.overlay-mini__close { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); opacity: 0; }
+.overlay-mini__ring { position: absolute; inset: 5px; border: 2px solid var(--overlay-edge); border-radius: 50%; opacity: 0.4; }
+
+/* Swatches use the overlay palette variables; tooltips provide their names.
+   Rectangles, not discs: the same chip as the interface-colour presets. */
+.overlay-swatches { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; align-content: center; }
+.overlay-swatch { appearance: none; width: 22px; height: 14px; padding: 0; border-radius: var(--radius-xs); cursor: pointer; border: 2px solid var(--overlay-shell-top); background: linear-gradient(180deg, var(--overlay-wave-top), var(--overlay-wave-mid) 55%, var(--overlay-wave-bottom)); }
+.overlay-swatch--custom { border-style: dashed; }
+.overlay-swatch--accent {
+  border-color: color-mix(in srgb, var(--swatch) 55%, #000);
+  background: var(--swatch);
+}
+.overlay-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 4px var(--accent); }
+.overlay-swatch:disabled { cursor: default; opacity: 0.55; }
+.overlay-swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+
+/* The interface colour in «Дополнительно»: the same swatches plus the system
+   picker behind a rainbow ring. The native input is kept full-size and
+   transparent over the ring — a click has to open the picker, and browsers give
+   no styling hooks for the control itself. */
+.overlay-settings { margin-top: 14px; }
+.advanced__appearance-cell {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.advanced__appearance-cell .accent-picker { margin-left: auto; flex: 0 0 auto; }
+.accent-picker { display: flex; align-items: center; gap: 6px; }
+.accent-picker__custom { position: relative; width: 22px; height: 14px; border-radius: var(--radius-xs); overflow: hidden; border: 2px solid var(--line-strong); background: conic-gradient(#e6483d, #e6c83d, #3dc97c, #3dc0e6, #5b6def, #9b75ef, #e6483d); }
+.accent-picker__custom[data-active="true"] { box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 4px var(--accent); }
+.accent-picker__custom input { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); padding: 0; border: 0; background: transparent; opacity: 0; cursor: pointer; }
+
+/* A dismissible card under the title bar: the introduction's follow-up, the
+   one-time telemetry question and macOS permission recovery. Lives here
+   because the main window shows it without loading the introduction's module. */
+.window-banner { margin: var(--pad-4) var(--pad-8) 0; display: flex; align-items: center; gap: var(--pad-4); }
+/* Inside a stack (the introduction) the stack's gap places the banner. */
+.card-stack > .window-banner { margin: 0; }
+.window-banner__copy { flex: 1; min-width: 0; }
+.window-banner p { margin: var(--pad-2) 0 0; color: var(--ink-dim); font: 400 13px/1.5 var(--font-sans); }
+.window-banner progress { width: 100%; height: var(--pad-2); margin-top: var(--pad-3); accent-color: var(--accent); }
+/* Copy above the actions, the close button pinned to the corner. */
+.window-banner--stacked { position: relative; flex-direction: column; align-items: stretch; }
+.window-banner--stacked .window-banner__copy { padding-right: var(--pad-8); }
+.window-banner__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-3); }
+.window-banner__close { position: absolute; top: var(--pad-3); right: var(--pad-3); }
+.telemetry-consent__actions { justify-content: space-between; }
+.telemetry-consent__choices { display: flex; flex-wrap: wrap; gap: var(--pad-2); }
+/* Permission recovery keeps the shell's accent notice colours. */
+.permission-notice { background: var(--accent-soft); border-color: var(--accent-soft-2); }
+.permission-notice__title { display: flex; align-items: center; gap: var(--pad-3); color: var(--accent-text); }
+.permission-notice__title > svg { flex-shrink: 0; }
+.update-notice { position: fixed; top: calc(var(--titlebar-h) + var(--pad-4)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - var(--pad-8)); z-index: 180; }
+.update-notice__card { display: flex; align-items: center; gap: var(--pad-3); border-color: var(--line-strong); box-shadow: var(--shadow-pop); animation: update-notice-in .2s ease-out; }
+.update-notice .card-icon { color: var(--accent-text); flex-shrink: 0; }
+.update-notice__copy { display: flex; flex-direction: column; gap: var(--pad-2); min-width: 0; font: 500 12.5px/1.4 var(--font-sans); }
+.update-notice__copy strong { overflow-wrap: anywhere; }
+.update-notice__copy > span { color: var(--ink-mute); font-size: 11.5px; }
+.update-notice .btn { flex-shrink: 0; }
+@keyframes update-notice-in { from { opacity: 0; translate: 0 -10px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .update-notice__card { animation: none; } }
+@media (max-width: 800px) { .window-banner { margin: var(--pad-4); flex-wrap: wrap; } }
+
+.release-notes { font: 400 13px/1.6 var(--font-sans); overflow-wrap: anywhere; }
+.release-notes > :not(:first-child) { margin-top: var(--pad-3); }
+.release-notes h3 { margin: 0 0 var(--pad-2); font: 600 13px/1.4 var(--font-sans); }
+.release-notes p { margin: 0; white-space: pre-wrap; }
+.release-notes ul, .release-notes ol { margin-bottom: 0; padding-left: 20px; }
+.release-notes pre { white-space: pre-wrap; }
+.release-notes a { color: var(--accent-text); }
+.release-notes a:focus-visible, .release-notes__table:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.release-notes__table { max-width: 100%; overflow-x: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.release-notes table { width: 100%; border-collapse: collapse; }
+.release-notes :is(th, td) { min-width: calc(12ch + 2 * var(--pad-3)); padding: var(--pad-2) var(--pad-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.release-notes th { background: var(--bg-4); color: var(--ink-dim); font-weight: 500; }
+.release-notes tbody tr:last-child td { border-bottom: 0; }
+.release-notes [data-align="center"] { text-align: center; }
+.release-notes [data-align="right"] { text-align: right; }
+.release-notes__version { color: var(--accent); font: 500 12px/1.4 var(--font-mono); }
+
+/* ── Overlay templates and constructor ──────────────────────────────────────
+   The overlay pictures inside are OverlayScene (overlay/overlayScene.css);
+   these rules only frame them. Picture backgrounds reuse the dark screen of
+   .overlay-screen, because the overlay is always drawn dark. */
+/* Sotto's templates and the user's share one row; the user's strip scrolls and wraps under them when narrow. */
+.overlay-templates { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 24px; margin-top: 12px; }
+.overlay-templates > .set-cell { flex: 0 1 auto; min-width: 0; }
+.overlay-templates > .set-cell:nth-child(2) { flex: 1 1 260px; }
+.overlay-templates .ovt-grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 120px; overflow-x: auto; }
+.overlay-templates__foot { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.overlay-templates__foot .overlay-settings-hint { margin: 0; }
+.overlay-templates__foot .btn { gap: 6px; }
+.overlay-mini--scene { display: block; }
+
+.ovt { position: relative; display: block; height: 58px; border-radius: var(--radius-sm); background: linear-gradient(160deg, #1b1a21, #0f0e13); overflow: hidden; }
+.ovt__scene { position: absolute; left: 50%; top: 50%; transform-origin: center; pointer-events: none; }
+.ovt__scene > .ovs { width: 100%; height: 100%; }
+/* Fixed-width tiles: stretching ones grow and then jump back each time a column fits or drops out. */
+.ovt-grid { display: grid; grid-template-columns: repeat(auto-fill, 120px); gap: 8px; }
+.ovt-tile { appearance: none; position: relative; display: grid; gap: 6px; min-width: 0; padding: 6px 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); color: var(--ink); text-align: left; cursor: pointer; }
+.ovt-tile:hover:not(:disabled) { border-color: var(--line-strong); }
+.ovt-tile:disabled { cursor: default; opacity: 0.6; }
+.ovt-tile[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ovt-tile:focus-visible { outline: none; box-shadow: var(--ring); }
+.ovt-tile__name { font: 500 12px/1.2 var(--font-sans); padding: 0 24px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ovt-tile--add { border-style: dashed; background: transparent; }
+.ovt-tile--add .ovt-tile__name { color: var(--accent-text); padding-right: 2px; }
+.ovt-tile--add:disabled .ovt-tile__name { color: var(--ink-mute); }
+/* A square as tall as a template tile: thumbnail, name line, gap, padding and border. */
+.ovt-tile--new { width: calc(58px + 12px * 1.2 + 22px); height: calc(58px + 12px * 1.2 + 22px); justify-self: start; place-items: center; padding: 0; border-style: dashed; background: transparent; color: var(--ink-mute); }
+.ovt-tile--new:hover:not(:disabled) { color: var(--ink); }
+.ovt-add__thumb { position: relative; display: block; }
+.ovt-add__thumb .ovt { opacity: 0.5; }
+.ovt-add__thumb > svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #fff; }
+.ovt-tile--add:disabled .ovt-add__thumb > svg { display: none; }
+.ovt-mine { display: grid; gap: 8px; }
+.ovt-mine--strip { grid-auto-flow: column; grid-auto-columns: 120px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.ovt-mine--strip > * { scroll-snap-align: start; }
+.ovt-mine--grid { grid-template-columns: repeat(auto-fill, 120px); }
+.ovt-mine__item { position: relative; display: grid; min-width: 0; }
+.ovt-mine__menu { position: absolute; right: 2px; bottom: 2px; }
+.ovt-mine__menu .btn { height: 24px; width: 24px; padding: 0; }
+.ovt-mine__empty { grid-column: 1 / -1; margin: 0; align-self: center; color: var(--ink-mute); font: 400 12px/1.4 var(--font-sans); }
+.ovt-mine--strip .ovt-mine__empty { grid-column: auto; width: 220px; scroll-snap-align: none; }
+.ovt-name-dialog { width: min(420px, calc(100vw - 32px)); }
+.ovt-name-dialog__actions { display: flex; gap: 8px; }
+
+.ove-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.ove-head .btn { gap: 6px; }
+.ove-head__title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.ove-head__title .page-title { margin: 0; }
+.ove-head__title span { padding-left: 10px; border-left: 1px solid var(--line-strong); color: var(--ink-mute); font: 400 12.5px/1.2 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ove-head__grow { flex: 1; }
+.ove-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+/* The sidebar takes part of the window, so the layout follows the page's own width.
+   The constructor works with two wide columns, so it outgrows the reading width of other pages. */
+.ove { container-type: inline-size; }
+.page.ove { max-width: 2000px; }
+/* A wide page gives the extra room to the library, where it saves scrolling; the stage
+   stays short enough to remain in view while the library scrolls under it. */
+@container (min-width: 1240px) {
+  .ove .ove-grid { grid-template-columns: minmax(380px, 2fr) minmax(0, 3fr); }
+  .ove .ove-shells { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .ove .ove-parts, .ove .ove-motions, .ove .ove-opts { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .ove .ove-pop .ove-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ove .ove-pop .ove-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ove .ove-stage__view { max-height: 56vh; }
+}
+.ove-after--page { display: none; margin-top: 16px; }
+@container (max-width: 820px) {
+  .ove .ove-head__grow { flex-basis: 100%; }
+  .ove .ove-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ove .ove-stagecard { order: -1; top: 0; z-index: 3; box-shadow: var(--shadow-pop); }
+  .ove .ove-stage__view { aspect-ratio: auto; height: 200px; }
+  .ove .ove-after--stage { display: none; }
+  .ove .ove-after--page { display: block; }
+}
+.ove-lib { display: grid; gap: 4px; align-content: start; }
+.ove-sec { display: grid; gap: 8px; padding: 10px 0 6px; border-top: 1px solid var(--line-soft); }
+.ove-lib > .segmented + .ove-sec { border-top: 0; }
+.ove-sec__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ove-sec__head b { font: 600 12.5px/1.2 var(--font-sans); color: var(--ink); }
+.ove-sec__title { display: inline-flex; align-items: center; gap: 5px; }
+.ove-sec__head span { font: 400 11.5px/1.2 var(--font-sans); color: var(--ink-mute); text-align: right; }
+.ove-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.ove-shells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ove-shell, .ove-part, .ove-opt, .ove-motion, .ove-mxo {
+  appearance: none; display: grid; gap: 5px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg-2); color: var(--ink); text-align: left; cursor: pointer;
+}
+:is(.ove-shell, .ove-part, .ove-opt, .ove-motion, .ove-mxo):hover { border-color: var(--line-strong); }
+:is(.ove-shell, .ove-part, .ove-opt, .ove-motion, .ove-mxo)[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+:is(.ove-shell, .ove-part, .ove-opt, .ove-motion, .ove-mxo):focus-visible { outline: none; box-shadow: var(--ring); }
+:is(.ove-shell, .ove-motion, .ove-mxo) b, .ove-part__meta b { font: 500 12px/1.2 var(--font-sans); }
+:is(.ove-shell, .ove-motion, .ove-mxo) > span:last-child, .ove-part__meta span { font: 400 10.5px/1.25 var(--font-sans); color: var(--ink-mute); }
+.ove-sil { height: 42px; border-radius: var(--radius-sm); background: linear-gradient(160deg, #1b1a21, #0f0e13); display: grid; place-items: center; }
+.ove-sil i { display: block; background: var(--overlay-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--overlay-edge) 55%, transparent); }
+.ove-sil--card i { background: linear-gradient(0deg, color-mix(in srgb, var(--overlay-wave-mid) 45%, transparent), transparent 45%), var(--overlay-surface); }
+.ove-sil--island i { background: #000; }
+.ove-sil--split i { -webkit-mask: linear-gradient(90deg, #000 0 15%, transparent 15% 21%, #000 21%); mask: linear-gradient(90deg, #000 0 15%, transparent 15% 21%, #000 21%); }
+/* The band is flat against the top edge, as the real one is against the screen. */
+.ove-sil--notch { align-content: start; }
+.ove-sil--notch i { background: #000; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+.ove-sil--ring i { -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); mask: radial-gradient(circle, transparent 38%, #000 40%); }
+.ove-sil--caps { align-content: center; gap: 3px; }
+.ove-sil--caps i { width: 44px; height: 5px; border-radius: 2px; background: #e8e6ef; opacity: 0.75; box-shadow: none; }
+.ove-sil--caps i:first-child { width: 16px; height: 7px; border-radius: 4px; background: var(--overlay-wave-mid); opacity: 1; }
+
+.ove-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ove-part { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Two tiles: room for a line of the draft without stretching over a wide library. */
+.ove-part--wide { grid-column: span 2; }
+:is(.ove-part, .ove-opt)[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.ove-part__pv { height: 48px; border-radius: var(--radius-sm); background: linear-gradient(160deg, #1b1a21, #0f0e13); display: grid; place-items: center; overflow: hidden; }
+.ove-part__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.ove-part__meta span { color: var(--accent-text); white-space: nowrap; }
+.ove-pv-root { display: grid; place-items: center; }
+.ove-pv { position: relative; display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 10px; border-radius: 12px; background: var(--overlay-surface); overflow: hidden; }
+.ove-pv-root[data-fill="black"] .ove-pv { background: #0a0a0c; }
+.ove-pv-root[data-fill="none"] .ove-pv { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.ove-pv-root[data-radius="sharp"] .ove-pv { border-radius: 2px; }
+.ove-pv-root[data-radius="round"] :is(.ove-pv--small, .ove-pv--wide, .ove-pv--frame) { border-radius: 999px; }
+.ove-pv--small { width: 84px; }
+.ove-pv--wide { width: 150px; }
+.ove-pv--text { width: 100%; height: 42px; min-width: 200px; padding: 6px 10px; align-items: flex-start; border-radius: 8px; }
+.ove-pv--square, .ove-pv--tall { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+.ove-pv--edge { width: 150px; height: 44px; padding: 0; }
+.ove-pv--frame { width: 84px; padding: 0; }
+.ove-pv--text .ovs-draft { font-size: 11.5px; line-height: 1.35; }
+
+.ove-matrix { display: grid; gap: 6px; margin-top: 4px; padding: 10px; border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); border-radius: var(--radius); }
+.ove-matrix__title { margin: 4px 0 0; font: 500 11.5px/1.2 var(--font-sans); color: var(--ink-mute); }
+.ove-mxopts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ove-mxopts--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ove-mxo { gap: 3px; align-content: start; }
+.ove-mxo__pv { height: 52px; margin-bottom: 3px; border-radius: var(--radius-sm); background: linear-gradient(160deg, #1b1a21, #0f0e13); display: grid; place-items: center; }
+
+.ove-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ove-opt { justify-items: center; font: 500 11.5px/1.2 var(--font-sans); }
+.ove-cancel { display: grid; gap: 10px; }
+.ove-cancel .ove-row { gap: 10px; flex-wrap: nowrap; }
+.ove-cancel .ove-row > .segmented { min-width: 0; overflow-x: auto; }
+.ove-cancel__label { flex: 0 0 38px; font: 500 12px/1.2 var(--font-sans); color: var(--ink-mute); }
+.ove-label { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.ove-label .field { flex: 1; min-width: 0; height: 30px; }
+.ove-cancel__note { font: 400 11.5px/1.35 var(--font-sans); color: var(--ink-mute); }
+/* The button as the overlay draws it: always on the dark overlay surface. */
+.ove-cancel__pv { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; background: var(--overlay-surface); color: rgba(255, 255, 255, .84); font: 600 11px/1 var(--font-sans); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); }
+.ove-cancel__pv i { width: 9px; height: 9px; border-radius: 2px; background: currentColor; }
+.ove-mini { position: relative; display: grid; place-items: center; width: 54px; height: 22px; border-radius: 11px; background: var(--overlay-surface); color: var(--overlay-wave-mid); font: 600 11px/1 var(--font-sans); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--overlay-edge) 45%, transparent); }
+.ove-mini--radius[data-value="soft"] { border-radius: 6px; }
+.ove-mini--radius[data-value="sharp"] { border-radius: 1px; }
+.ove-mini--stroke[data-value="none"] { box-shadow: none; }
+.ove-mini--stroke[data-value="hair"] { box-shadow: inset 0 0 0 1px var(--overlay-edge); }
+.ove-mini--stroke[data-value="rim"] { box-shadow: inset 0 0 0 3px var(--overlay-shell-top); }
+.ove-mini--fill[data-value="light"] { background: oklch(0.95 calc(var(--overlay-chroma) * .2) var(--overlay-hue)); color: oklch(0.5 var(--overlay-chroma) var(--overlay-hue)); }
+.ove-mini--fill[data-value="black"] { background: #0a0a0c; }
+.ove-mini--fill[data-value="none"] { background: repeating-conic-gradient(#3a3a44 0 25%, #24242b 0 50%) 0 0 / 8px 8px; }
+.ove-mini--fill[data-value="smoke"] { background: radial-gradient(ellipse at 30% 110%, color-mix(in srgb, var(--overlay-wave-mid) 60%, transparent), transparent 70%), radial-gradient(ellipse at 85% 10%, color-mix(in srgb, var(--overlay-wave-mid) 35%, transparent), transparent 60%), var(--overlay-surface); }
+.ove-mini--fill[data-value="paper"] { background: oklch(0.93 calc(var(--overlay-chroma) * .12) var(--overlay-hue)); color: oklch(0.5 var(--overlay-chroma) var(--overlay-hue)); }
+.ove-mini--texture { background-color: var(--overlay-surface); }
+.ove-mini--texture[data-value="grain"] { background-image: repeating-conic-gradient(rgba(255, 255, 255, .2) 0 25%, transparent 0 50%); background-size: 3px 3px; }
+.ove-mini--texture[data-value="scan"] { background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .3) 0 1px, transparent 1px 3px); }
+.ove-mini--texture[data-value="screen"] { background-image: radial-gradient(circle, transparent 52%, rgba(255, 255, 255, .35) 54%); background-size: 4px 4px; }
+.ove-mini--texture[data-value="vignette"] { background-image: radial-gradient(ellipse at center, var(--overlay-wave-mid), transparent 75%); }
+.ove-mini--texture[data-value="chroma"] { box-shadow: inset 3px 0 0 rgb(255 40 90 / .8), inset -3px 0 0 rgb(40 210 255 / .8); }
+.ove-mini--glow[data-value="1"] { box-shadow: inset 0 0 8px var(--overlay-wave-mid); }
+.ove-mini--glow[data-value="2"] { box-shadow: inset 0 0 12px var(--overlay-wave-mid), 0 0 10px color-mix(in srgb, var(--overlay-wave-mid) 60%, transparent); }
+.ove-mini--font[data-value="mono"] { font-family: var(--font-mono); }
+.ove-motions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ove-motion__demo { height: 40px; border-radius: var(--radius-sm); background: linear-gradient(160deg, #1b1a21, #0f0e13); display: grid; place-items: center; }
+.ove-motion__demo i { display: block; width: 30px; height: 12px; border-radius: 6px; background: var(--overlay-wave-mid); animation: ove-morph 2.6s infinite var(--ove-ease, ease); }
+.ove-motion__demo[data-motion="quiet"] i { --ove-ease: steps(1, end); }
+.ove-motion__demo[data-motion="soft"] i { --ove-ease: cubic-bezier(.2, .55, .25, 1); }
+.ove-motion__demo[data-motion="spring"] i { --ove-ease: cubic-bezier(.3, 1.5, .5, 1); }
+.ove-motion__demo[data-motion="pixel"] i { --ove-ease: steps(3, end); border-radius: 1px; }
+@keyframes ove-morph { 0%, 38% { width: 30px; height: 12px; } 50%, 88% { width: 78px; height: 28px; } 100% { width: 30px; height: 12px; } }
+
+
+.ove-stagecard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; position: sticky; top: 12px; }
+.ove-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+/* Seven phases do not fit a narrow stage: the control scrolls instead of widening the card. */
+.ove-phases { min-width: 0; max-width: 100%; overflow-x: auto; }
+.ove-bar__note { font: 500 11.5px/1 var(--font-mono); color: var(--ink-mute); }
+.ove-stage { position: relative; z-index: 2; user-select: none; -webkit-user-select: none; }
+/* A backdrop lighter than the darkest fills, so a graphite or black shell keeps its outline. */
+.ove-stage__view { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); background: linear-gradient(160deg, #2c2b33, #18171d); overflow: hidden; }
+.ove-compose { position: absolute; inset: 0; display: grid; place-items: center; }
+.ove-window { position: relative; display: grid; place-items: center; transition: width .3s, height .3s; }
+.ove-screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #e9e8ee; }
+.ove-screen__doc { position: absolute; left: 300px; right: 300px; top: 60px; bottom: 0; padding: 80px 90px; background: #fff; display: grid; align-content: start; gap: 28px; }
+.ove-screen__doc i { display: block; height: 18px; border-radius: 9px; background: #dcdce3; }
+.ove-screen__doc i:nth-child(3n) { width: 70%; }
+.ove-screen__window { position: absolute; display: grid; place-items: center; }
+/* Hue and saturation in the constructor: the track is the scale, the thumb the colour picked. */
+.ove-tone { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin-top: 4px; }
+.ove-tone__cell { display: grid; gap: 6px; min-width: 0; }
+.ove-tone__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: 500 11.5px/1.2 var(--font-sans); color: var(--ink-mute); }
+.ove-tone__head output { font: 500 11px/1 var(--font-mono); color: var(--ink-dim); }
+.ove-tone__range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+.ove-tone__range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
+.ove-tone__range--hue::-webkit-slider-runnable-track { background: linear-gradient(90deg, oklch(.72 .12 0), oklch(.72 .12 60), oklch(.72 .12 120), oklch(.72 .12 180), oklch(.72 .12 240), oklch(.72 .12 300), oklch(.72 .12 360)); }
+.ove-tone__range--chroma::-webkit-slider-runnable-track { background: linear-gradient(90deg, oklch(.72 0 var(--tone-h)), oklch(.72 .2 var(--tone-h))); }
+.ove-tone__range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -4px; border-radius: 50%; border: 2px solid var(--ink); background: oklch(.72 var(--tone-c) var(--tone-h)); box-shadow: var(--shadow-pop); transition: transform .12s; }
+.ove-tone__range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.ove-tone__range:focus-visible { outline: none; }
+.ove-tone__range:focus-visible::-webkit-slider-thumb { box-shadow: var(--ring); }
+/* Corner brackets just outside the shell: dragging one along its diagonal changes
+   the corner style. Each bracket echoes the current rounding. */
+.ove-radius { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+.ove-radius__corner { --arm: 12px; --gap: 5px; --r: 2px; position: absolute; width: var(--arm); height: var(--arm); pointer-events: auto; touch-action: none; border: 0 solid rgba(255, 255, 255, .35); transition: border-color .12s; }
+.ove-radius[data-radius="soft"] .ove-radius__corner { --r: 6px; }
+.ove-radius[data-radius="round"] .ove-radius__corner { --r: 10px; }
+.ove-radius__corner:hover, .ove-radius__corner:focus-visible { border-color: rgba(255, 255, 255, .85); outline: none; }
+.ove-radius__corner:focus-visible { box-shadow: var(--ring); }
+.ove-radius__corner--tl { translate: calc(-100% - var(--gap)) calc(-100% - var(--gap)); border-width: 2px 0 0 2px; border-top-left-radius: var(--r); cursor: nwse-resize; }
+.ove-radius__corner--tr { translate: var(--gap) calc(-100% - var(--gap)); border-width: 2px 2px 0 0; border-top-right-radius: var(--r); cursor: nesw-resize; }
+.ove-radius__corner--bl { translate: calc(-100% - var(--gap)) var(--gap); border-width: 0 0 2px 2px; border-bottom-left-radius: var(--r); cursor: nesw-resize; }
+.ove-radius__corner--br { translate: var(--gap) var(--gap); border-width: 0 2px 2px 0; border-bottom-right-radius: var(--r); cursor: nwse-resize; }
+/* --pop-room is the viewport space beside the target, set by usePopoverPlace. */
+.ove-pop { position: absolute; z-index: 20; width: 320px; max-width: calc(100% - 8px); max-height: var(--pop-room, none); overflow-y: auto; overscroll-behavior: contain; align-content: start; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-3); box-shadow: var(--shadow-pop); }
+.ove-pop__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 400 12px/1.2 var(--font-sans); color: var(--ink-mute); }
+.ove-pop__head b { color: var(--ink); font-weight: 600; }
+.ove-pop__head .btn { height: 26px; padding: 0 8px; font-size: 12px; }
+.ove-bar__check, .ove-check { font: 500 12px/1.2 var(--font-sans); color: var(--ink-mute); }
+/* A phase of the dictation in the Build tab, titled like the sidebar's groups. */
+.ove-group { display: grid; gap: 4px; margin-top: 14px; }
+.ove-group__head { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.ove-group__toggle { appearance: none; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 4px 4px 4px 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.ove-group__toggle:hover .ove-group__title { color: var(--ink); }
+.ove-group__toggle:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--radius-sm); }
+.ove-group__title { font: 500 10px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); }
+.ove-group__summary { flex: 1 1 auto; min-width: 0; margin-left: 6px; font: 400 11.5px/1.2 var(--font-sans); color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ove-procrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.ove-procrow__item { display: inline-flex; align-items: center; gap: 5px; }
+.ove-procrow__item > .segmented { margin-left: 4px; }
+.ove-bar__grow { flex: 1; }
+.ove-pop__note { margin: 0; font: 400 11.5px/1.35 var(--font-sans); color: var(--ink-mute); }
+.ove-pop .ove-part, .ove-part--pick { cursor: pointer; }
+.ove-pop--insert { width: 360px; max-height: min(460px, 70vh, var(--pop-room, 70vh)); gap: 4px; }
+.ove-stagecard .overlay-settings-hint { margin: 0; }
+.ove-toast { min-height: 1.4em; margin: 0; font: 400 12.5px/1.4 var(--font-sans); color: var(--ink-dim); }
+.ove-toast--warn { color: var(--warn); }
+.ove-after summary { cursor: pointer; font: 500 12.5px/1.2 var(--font-sans); color: var(--ink-dim); }
+.ove-after dl { display: grid; gap: 4px; margin: 8px 0 0; }
+.ove-after dl > div { display: grid; grid-template-columns: 120px 1fr; gap: 10px; font: 400 12px/1.4 var(--font-sans); }
+.ove-after dt { color: var(--ink); font-weight: 500; }
+.ove-after dd { margin: 0; color: var(--ink-mute); }
+.ove-warns { margin: 8px 0 0; padding-left: 18px; color: var(--warn); font: 400 12px/1.4 var(--font-sans); }
+.ove-ghost { position: fixed; z-index: 1000; pointer-events: none; display: grid; gap: 4px; max-width: 260px; padding: 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-3); box-shadow: var(--shadow-pop); color: var(--ink); font: 500 12px/1.3 var(--font-sans); }
+.ove-ghost__pv { display: grid; place-items: center; height: 48px; min-width: 160px; border-radius: var(--radius-sm); background: linear-gradient(160deg, #1b1a21, #0f0e13); }
+.ove-ghost em { font-style: normal; color: var(--err); font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) { .ove-motion__demo i { animation: none; } }
+.ovt-mine__add { display: grid; min-width: 0; }

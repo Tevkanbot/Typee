@@ -1,0 +1,5 @@
+.footer { border-top: 1px solid var(--border-subtle); }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding-block: 32px; font: 400 0.75rem var(--font-mono); color: var(--text-muted); }
+.footer nav { display: flex; flex-wrap: wrap; gap: 24px; }
+.footer nav a { color: var(--text-muted); }
+.footer nav a:hover { color: var(--text); }

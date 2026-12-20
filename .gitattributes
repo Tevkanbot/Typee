@@ -1,0 +1,4 @@
+# Preserve the exact bytes of upstream notices used by the portable package.
+docs/licenses/portable-fallback/*.txt -text whitespace=-trailing-space
+LICENSE.MD -text
+LICENSE.MD.sha256 text eol=lf

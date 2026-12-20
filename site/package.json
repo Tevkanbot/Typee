@@ -1,0 +1,30 @@
+{
+  "name": "@sotto/site",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "test": "node --test tests/*.test.mjs",
+    "brand": "node scripts/sync-brand.mjs",
+    "og": "node scripts/generate-og.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.7",
+    "preact": "11.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.11",
+    "@astrojs/sitemap": "3.7.4",
+    "@fontsource-variable/golos-text": "5.3.0",
+    "@fontsource/golos-text": "5.3.0",
+    "fontkit": "3.0.0",
+    "sharp": "0.35.5",
+    "typescript": "6.0.3"
+  }
+}

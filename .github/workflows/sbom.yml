@@ -1,0 +1,175 @@
+name: SBOM
+
+# An inventory of what the app is built from: CycloneDX for Rust and npm,
+# native sources and archives, plus a readable license report. Not computed on
+# every pull request — the dependency graph only changes together with the
+# lockfiles, so it hangs off those.
+#
+# On a release tag it is called from release.yml, after tauri-action has
+# created the draft: the SBOM then goes into it as an asset rather than staying
+# a run artifact that expires.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/pnpm-lock.yaml"
+      - "desktop/package.json"
+      - "desktop/src-tauri/Cargo.lock"
+      - "desktop/src-tauri/Cargo.toml"
+      - "desktop/setup/src-tauri/Cargo.lock"
+      - "desktop/setup/src-tauri/Cargo.toml"
+      - "scripts/sherpa-runtime.lock"
+      - "scripts/native-components.json"
+      - "scripts/generate-native-inventory*.mjs"
+      - ".github/workflows/sbom.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_tag:
+        description: "Release tag: the SBOM is attached to the draft with this tag"
+        required: false
+        type: string
+
+concurrency:
+  group: sbom-${{ inputs.release_tag || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sbom:
+    name: Build the SBOM and license report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      # Uploads an asset to the draft release. Unused without release_tag.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: 11.9.0
+
+      # The version comes from rust-toolchain.toml at the repo root.
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87  # stable branch as of 2026-09-03
+
+      - name: Cache cargo registry & target
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6  # v2.9.2
+        with:
+          workspaces: desktop/src-tauri -> target
+          cache-on-failure: true
+
+      - run: mkdir -p sbom
+
+      - name: Native source and archive inventory
+        run: node scripts/generate-native-inventory.mjs sbom/native-components.json
+
+      - name: Install cargo-cyclonedx
+        run: cargo install cargo-cyclonedx --version 0.5.9 --locked
+
+      # --target all: half the graph arrives through `[target.'cfg(...)']`
+      # (windows-sys, objc2, ashpd). Without this flag the inventory would
+      # describe only the Linux runner, while what we ship is Windows and macOS.
+      # --all-features: gpu-vulkan / gpu-metal are optional but do go into the
+      # release. Both flags only read metadata, so the mutually exclusive GPU
+      # backends are never built together.
+      - name: SBOM — Rust
+        working-directory: desktop/src-tauri
+        run: |
+          cargo cyclonedx \
+            --format json \
+            --spec-version 1.5 \
+            --all-features \
+            --target all \
+            --override-filename sbom-rust
+          mv sbom-rust.json "$GITHUB_WORKSPACE/sbom/sbom-rust.cdx.json"
+
+      - name: SBOM — Windows setup Rust
+        working-directory: desktop/setup/src-tauri
+        run: |
+          cargo cyclonedx \
+            --format json \
+            --spec-version 1.5 \
+            --target all \
+            --override-filename sbom-rust-setup
+          mv sbom-rust-setup.json "$GITHUB_WORKSPACE/sbom/sbom-rust-setup.cdx.json"
+
+      - name: Install frontend deps
+        working-directory: desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: SBOM — npm
+        working-directory: desktop
+        run: |
+          pnpm dlx @cyclonedx/cdxgen@12.8.4 \
+            -t pnpm \
+            --spec-version 1.6 \
+            -o "$GITHUB_WORKSPACE/sbom/sbom-npm.cdx.json" \
+            .
+
+      # A readable slice on top of the SBOM: what arrived and under which
+      # license. `paths` is dropped from the pnpm output — those are absolute
+      # runner paths and have no business being in an artifact.
+      - name: npm license report
+        working-directory: desktop
+        run: |
+          for scope in prod dev; do
+            if [ "$scope" = prod ]; then flag=--prod; else flag=--dev; fi
+            pnpm licenses list "$flag" --json > "/tmp/licenses-$scope.json"
+            node -e '
+              const fs = require("fs");
+              const src = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              for (const group of Object.values(src)) {
+                for (const pkg of group) delete pkg.paths;
+              }
+              fs.writeFileSync(process.argv[2], JSON.stringify(src, null, 2) + "\n");
+            ' "/tmp/licenses-$scope.json" "$GITHUB_WORKSPACE/sbom/licenses-npm-$scope.json"
+          done
+
+      # Not a gate but a summary in the log: how many components made it into
+      # the inventory and how many had no license. An empty license is not
+      # always a problem (esbuild's platform binaries for other operating
+      # systems are never installed, so there is no package.json to read), but
+      # it is what a human looks at.
+      - name: Summary
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const f of ["sbom/sbom-rust.cdx.json", "sbom/sbom-rust-setup.cdx.json", "sbom/sbom-npm.cdx.json"]) {
+              const bom = JSON.parse(fs.readFileSync(f, "utf8"));
+              const comps = bom.components || [];
+              const noLicense = comps.filter((c) => !c.licenses || c.licenses.length === 0);
+              console.log(`${f}: ${comps.length} component(s), without a license ${noLicense.length}`);
+              for (const c of noLicense.slice(0, 20)) console.log(`    ${c.name}@${c.version}`);
+              if (noLicense.length > 20) console.log(`    … ${noLicense.length - 20} more`);
+            }
+          '
+
+      - name: Upload as a run artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sbom
+          path: sbom/
+          if-no-files-found: error
+
+      - name: Attach to the draft release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        working-directory: sbom
+        run: |
+          archive="Sotto-$RELEASE_TAG-metadata.zip"
+          zip -MM "$archive" licenses-npm-{dev,prod}.json native-components.json sbom-{npm,rust,rust-setup}.cdx.json
+          gh release upload "$RELEASE_TAG" "$archive" --clobber

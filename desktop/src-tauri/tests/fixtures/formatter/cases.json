@@ -1,0 +1,3423 @@
+[
+  {
+    "id": "dimensions-split-joined-na-and-preserve-mm",
+    "category": "russian-dimensions",
+    "input": "в заключении размеры 19 на5 мм",
+    "expected": "В заключении размеры 19 х 5 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-split-joined-na-through-three-axes",
+    "category": "russian-dimensions",
+    "input": "на снимке размеры 8 на 8 на3 мм",
+    "expected": "На снимке размеры 8 х 8 х 3 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-keep-mixed-case-mm-after-joined-axis",
+    "category": "russian-dimensions",
+    "input": "размер 8 на8 Мм",
+    "expected": "Размер 8 х 8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-split-consecutive-joined-na",
+    "category": "russian-dimensions",
+    "input": "размеры 12 на7 на2 см",
+    "expected": "Размеры 12 х 7 х 2 см.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-preserve-joined-axis-decimal",
+    "category": "russian-dimensions",
+    "input": "размер 8,8 на3,05 мм",
+    "expected": "Размер 8,8 х 3,05 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-explicit-speech-and-joined-axis",
+    "category": "russian-dimensions",
+    "input": "восемь на8 мм",
+    "expected": "8 х 8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-joined-axis-needs-length-unit",
+    "category": "russian-dimensions",
+    "input": "размеры 8 на8",
+    "expected": "Размеры 8 на8.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-joined-axis-rejects-nonlength-unit",
+    "category": "russian-dimensions",
+    "input": "размеры 8 на8 мл",
+    "expected": "Размеры 8 на8 мл.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-joined-axis-rejects-partial-four-axis-chain",
+    "category": "russian-dimensions",
+    "input": "размеры 8 на 8 на3 на 4 мм",
+    "expected": "Размеры 8 на 8 на3 на 4 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-joined-axis-rejects-mixed-units",
+    "category": "russian-dimensions",
+    "input": "размер 8 на8 мм на3 см",
+    "expected": "Размер 8 на8 мм на3 см.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-option-off-preserves-mm-after-joined-axis",
+    "category": "russian-dimensions",
+    "input": "размеры 8 на8 мм",
+    "expected": "Размеры 8 на8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dimensions-slash-with-size-cue-keeps-meaning",
+    "category": "russian-dimensions",
+    "input": "узел размерами 8/8 мм, толщина 3/8 мм",
+    "expected": "Узел размерами 8/8 мм, толщина 3/8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dimensions-compact-identifier-stays-unchanged",
+    "category": "russian-dimensions",
+    "input": "обозначение 8x8мм",
+    "expected": "Обозначение 8x8мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-explicit-decimal-mixed-digit-tokens",
+    "category": "russian-numbers",
+    "input": "в строке 0 запятая 0 ноль восемь",
+    "expected": "В строке 0,008.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-explicit-decimal-separate-ascii-zeroes",
+    "category": "russian-numbers",
+    "input": "объём 0 запятая 0 0 8 миллилитра",
+    "expected": "Объём 0,008 мл.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-missing-zero-place-keeps-observed-value",
+    "category": "russian-numbers",
+    "input": "указано 0,7 мг, в коде 0008, в записи 00,5 мл",
+    "expected": "Указано 0,7 мг, в коде 0008, в записи 00,5 мл.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-after-duplicate-cleanup",
+    "category": "russian-numbers",
+    "input": "тридцать тридцать пять миллиметров",
+    "expected": "35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-preserve-repeated-fraction-digits",
+    "category": "russian-numbers",
+    "input": "в строке ноль запятая ноль ноль восемь",
+    "expected": "В строке 0,008.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-preserve-repeated-nonzero-fraction-digits",
+    "category": "russian-numbers",
+    "input": "уровень минус один запятая пять пять миллиметров",
+    "expected": "Уровень -1,55 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-preserve-repeated-spoken-code-digits",
+    "category": "russian-numbers",
+    "input": "код восемь восемь",
+    "expected": "Код восемь восемь.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-preserve-repeated-code-pattern",
+    "category": "russian-numbers",
+    "input": "код: восемь четыре восемь четыре восемь четыре",
+    "expected": "Код: восемь четыре восемь четыре восемь четыре.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dictionary-preserves-uncertain-longer-medical-term",
+    "category": "dictionary",
+    "input": "назначена электронироография",
+    "expected": "Назначена электронироография.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Электромиография","Электронейромиография"]}}
+  },
+  {
+    "id": "dictionary-preserves-uncertain-medical-term-after-dropout",
+    "category": "dictionary",
+    "input": "в протоколе записана: электронемаография",
+    "expected": "В протоколе записана: электронемаография.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Электронейромиография","Электромиография"]}}
+  },
+  {
+    "id": "dictionary-still-corrects-clear-neurography-match",
+    "category": "dictionary",
+    "input": "назначена электронеромиография",
+    "expected": "Назначена Электронейромиография.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Электромиография","Электронейромиография"]}}
+  },
+  {
+    "id": "dictionary-still-corrects-clear-shorter-medical-term",
+    "category": "dictionary",
+    "input": "выполнена электромиаграфия",
+    "expected": "Выполнена Электромиография.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Электромиография","Электронейромиография"]}}
+  },
+  {
+    "id": "dimensions-repeated-three-multiword-values",
+    "category": "russian-dimensions",
+    "input": "размеры тридцать пять на тридцать пять на тридцать пять миллиметров",
+    "expected": "Размеры 35 х 35 х 35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-preserve-repeated-four-value-chain",
+    "category": "russian-dimensions",
+    "input": "размеры восемь на восемь на восемь на восемь миллиметров",
+    "expected": "Размеры восемь на восемь на восемь на восемь миллиметров.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "numbers-default-off",
+    "category": "russian-numbers",
+    "input": "тридцать пять миллиметров",
+    "expected": "Тридцать пять миллиметров.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "numbers-explicit-off",
+    "category": "russian-numbers",
+    "input": "размерами тридцать пять на тридцать пять миллиметров",
+    "expected": "Размерами тридцать пять на тридцать пять миллиметров.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":false,"normalize_dimensions":false}}
+  },
+  {
+    "id": "numbers-cardinal-measurement",
+    "category": "russian-numbers",
+    "input": "сто двадцать три миллиграмма",
+    "expected": "123 мг.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-signed-decimal",
+    "category": "russian-numbers",
+    "input": "отклонение минус ноль запятая пять миллиметров",
+    "expected": "Отклонение -0,5 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-fraction-leading-zero",
+    "category": "russian-numbers",
+    "input": "объём ноль целых пять сотых миллилитра",
+    "expected": "Объём 0,05 мл.",
+    "config": {"language":"ru","text_formatting":{"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dimensions-issue-example",
+    "category": "russian-dimensions",
+    "input": "размерами тридцать пять на тридцать пять миллиметров",
+    "expected": "Размерами 35 х 35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-leading-digits",
+    "category": "russian-dimensions",
+    "input": "8 на 8 мм",
+    "expected": "8 х 8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-spoken-with-abbreviated-unit",
+    "category": "russian-dimensions",
+    "input": "размерами тридцать пять на тридцать пять мм",
+    "expected": "Размерами 35 х 35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-three-decimal-values",
+    "category": "russian-dimensions",
+    "input": "размеры 8,8 на 9,1 на 10 мм",
+    "expected": "Размеры 8,8 х 9,1 х 10 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-independent-switch",
+    "category": "russian-dimensions",
+    "input": "пять узлов размерами три на четыре миллиметра",
+    "expected": "Пять узлов размерами 3 х 4 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":false}}
+  },
+  {
+    "id": "numbers-without-dimension-switch",
+    "category": "russian-dimensions",
+    "input": "размерами тридцать пять на тридцать пять миллиметров",
+    "expected": "Размерами 35 на 35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":false,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dimensions-preserve-real-decimal",
+    "category": "russian-dimensions",
+    "input": "размер 8,8 мм",
+    "expected": "Размер 8,8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dimensions-preserve-spoken-decimal",
+    "category": "russian-dimensions",
+    "input": "размер восемь целых восемь десятых миллиметра",
+    "expected": "Размер 8,8 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "dimensions-preserve-four-value-chain",
+    "category": "russian-dimensions",
+    "input": "размеры восемь на девять на десять на одиннадцать миллиметров",
+    "expected": "Размеры восемь на девять на десять на одиннадцать миллиметров.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-preserve-mixed-units",
+    "category": "russian-dimensions",
+    "input": "размеры восемь миллиметров на два сантиметра",
+    "expected": "Размеры восемь миллиметров на два сантиметра.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "numbers-foreign-language",
+    "category": "russian-numbers",
+    "input": "размерами тридцать пять на тридцать пять миллиметров",
+    "expected": "Размерами тридцать пять на тридцать пять миллиметров.",
+    "config": {"language":"en","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-auto-language",
+    "category": "russian-numbers",
+    "input": "размерами восемь на восемь миллиметров",
+    "expected": "Размерами 8 х 8 мм.",
+    "config": {"language":"auto","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-protected-code",
+    "category": "russian-numbers",
+    "input": "пример `тридцать пять на тридцать пять мм`, рядом пять миллиметров",
+    "expected": "Пример `тридцать пять на тридцать пять мм`, рядом 5 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-preserve-ordinal-date",
+    "category": "russian-numbers",
+    "input": "двадцать третьего ноября",
+    "expected": "Двадцать третьего ноября.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "numbers-explicit-replacement-wins",
+    "category": "russian-numbers",
+    "input": "восемь на восемь миллиметров",
+    "expected": "Пользовательский размер.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true,"normalize_russian_numbers":true},"replacement_rules":[{"id":"measurement","find":"восемь на восемь миллиметров","replace":"пользовательский размер","enabled":true,"match":"phrase"}]}
+  },
+  {
+    "id": "numbers-cleanup-disabled",
+    "category": "russian-numbers",
+    "input": "размерами тридцать пять на тридцать пять миллиметров",
+    "expected": "размерами тридцать пять на тридцать пять миллиметров",
+    "config": {"language":"ru","text_formatting":{"enabled":false,"normalize_dimensions":true,"normalize_russian_numbers":true}}
+  },
+  {
+    "id": "repeated-letter",
+    "category": "correction",
+    "input": "по итогуу нужна проверкка",
+    "expected": "По итогу нужна проверка."
+  },
+  {
+    "id": "transposition",
+    "category": "correction",
+    "input": "нужен компьюетр",
+    "expected": "Нужен компьютер."
+  },
+  {
+    "id": "indefinite-pronoun",
+    "category": "correction",
+    "input": "передай какомуто человеку",
+    "expected": "Передай какому-то человеку."
+  },
+  {
+    "id": "unknown-jargon",
+    "category": "preservation",
+    "input": "мержить чекбокс сотто",
+    "expected": "Мержить чекбокс сотто."
+  },
+  {
+    "id": "capitalized-name",
+    "category": "preservation",
+    "input": "ник Итогуу",
+    "expected": "Ник Итогуу."
+  },
+  {
+    "id": "ambiguous-word",
+    "category": "preservation",
+    "input": "нужно имееть доступ",
+    "expected": "Нужно имееть доступ."
+  },
+  {
+    "id": "comparative",
+    "category": "preservation",
+    "input": "описание стало короче",
+    "expected": "Описание стало короче."
+  },
+  {
+    "id": "fixed-expression",
+    "category": "preservation",
+    "input": "в общем и целом всё готово",
+    "expected": "В общем и целом всё готово."
+  },
+  {
+    "id": "lexical-repetition",
+    "category": "preservation",
+    "input": "чуть чуть и еле еле",
+    "expected": "Чуть чуть и еле еле."
+  },
+  {
+    "id": "conjunction-comma",
+    "category": "punctuation",
+    "input": "быстрее, но дороже",
+    "expected": "Быстрее, но дороже."
+  },
+  {
+    "id": "missing-space",
+    "category": "punctuation",
+    "input": "готово.Затем проверили,кажется всё",
+    "expected": "Готово. Затем проверили, кажется всё."
+  },
+  {
+    "id": "duplicate-comma",
+    "category": "punctuation",
+    "input": "кажется,, готово",
+    "expected": "Кажется, готово."
+  },
+  {
+    "id": "code-words",
+    "category": "protected-code",
+    "input": "пример: `ну по итогуу текст,пример`",
+    "expected": "Пример: `ну по итогуу текст,пример`"
+  },
+  {
+    "id": "nested-backtick",
+    "category": "protected-code",
+    "input": "пример: ``текст ` итогуу проверкка`` после итогуу",
+    "expected": "Пример: ``текст ` итогуу проверкка`` после итогу."
+  },
+  {
+    "id": "multiline-fence",
+    "category": "protected-code",
+    "input": "пример:\n```rs\nну  итогуу,пример\n```\nпо итогуу",
+    "expected": "Пример:\n```rs\nну  итогуу,пример\n```\nпо итогу."
+  },
+  {
+    "id": "longer-closing-fence",
+    "category": "protected-code",
+    "input": "```\nитогуу ` текст\n````\nпо итогуу",
+    "expected": "```\nитогуу ` текст\n````\nпо итогу."
+  },
+  {
+    "id": "unclosed-code",
+    "category": "protected-code",
+    "input": "пример: `ну итогуу",
+    "expected": "Пример: `ну итогуу",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "final_punctuation": false
+      }
+    }
+  },
+  {
+    "id": "distinct-code-repeats",
+    "category": "protected-code",
+    "input": "пример `итогуу` `итогуу`",
+    "expected": "Пример `итогуу` `итогуу`"
+  },
+  {
+    "id": "url",
+    "category": "protected-token",
+    "input": "открой https://example.com/path?word=итогуу",
+    "expected": "Открой https://example.com/path?word=итогуу."
+  },
+  {
+    "id": "email",
+    "category": "protected-token",
+    "input": "пиши first.last@example.com. потом проверим",
+    "expected": "Пиши first.last@example.com. Потом проверим."
+  },
+  {
+    "id": "windows-path",
+    "category": "protected-token",
+    "input": "открой C:\\данные\\итогуу.txt",
+    "expected": "Открой C:\\данные\\итогуу.txt."
+  },
+  {
+    "id": "unix-path",
+    "category": "protected-token",
+    "input": "открой /данные/итогуу.txt",
+    "expected": "Открой /данные/итогуу.txt."
+  },
+  {
+    "id": "filename",
+    "category": "protected-token",
+    "input": "открой Cargo.toml",
+    "expected": "Открой Cargo.toml."
+  },
+  {
+    "id": "cyrillic-domain",
+    "category": "protected-token",
+    "input": "открой пример.рф",
+    "expected": "Открой пример.рф."
+  },
+  {
+    "id": "identifier",
+    "category": "protected-token",
+    "input": "поле итогуу_проверки",
+    "expected": "Поле итогуу_проверки."
+  },
+  {
+    "id": "rule-phrase-punctuation",
+    "category": "replacement",
+    "input": "итогуу, готово",
+    "expected": "Готовый результат.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогуу, готово",
+          "replace": "готовый результат",
+          "match": "phrase"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-regex",
+    "category": "replacement",
+    "input": "по итогуу",
+    "expected": "По результату.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогуу\\b",
+          "replace": "результату",
+          "match": "regex"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-regex-capture",
+    "category": "replacement",
+    "input": "итогуу проверки",
+    "expected": "Результат проверки.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогуу (проверки)",
+          "replace": "результат $1",
+          "match": "regex"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-contains",
+    "category": "replacement",
+    "input": "итогуу",
+    "expected": "Результату.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогу",
+          "replace": "результат",
+          "match": "contains"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-overrides-cleanup",
+    "category": "replacement",
+    "input": "ну итогуу",
+    "expected": "Готово.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "ну итогуу",
+          "replace": "готово",
+          "match": "phrase"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-overrides-term",
+    "category": "replacement",
+    "input": "открой гитлаб",
+    "expected": "Открой репозиторий.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      },
+      "replacement_rules": [
+        {
+          "find": "гитлаб",
+          "replace": "репозиторий",
+          "match": "word"
+        }
+      ]
+    }
+  },
+  {
+    "id": "explicit-code-replacement",
+    "category": "replacement",
+    "input": "код `итогуу`",
+    "expected": "Код `результат`",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогуу",
+          "replace": "результат",
+          "match": "word"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-disabled",
+    "category": "replacement",
+    "input": "по итогуу",
+    "expected": "По итогу.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогуу",
+          "replace": "результату",
+          "enabled": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "rules-paused",
+    "category": "replacement",
+    "input": "по итогуу",
+    "expected": "По итогу.",
+    "config": {
+      "language": "ru",
+      "replacements_paused": true,
+      "replacement_rules": [
+        {
+          "find": "итогуу",
+          "replace": "результату"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-case-sensitive",
+    "category": "replacement",
+    "input": "по итогуу",
+    "expected": "По итогу.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "ИТОГУУ",
+          "replace": "результату",
+          "case_sensitive": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-invalid-regex",
+    "category": "replacement",
+    "input": "по итогуу",
+    "expected": "По итогу.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "[",
+          "replace": "результату",
+          "match": "regex"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rule-keeps-output-spacing",
+    "category": "replacement",
+    "input": "итогуу",
+    "expected": "Конец  проверки.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "итогуу",
+          "replace": "конец  проверки"
+        }
+      ]
+    },
+    "idempotent": false
+  },
+  {
+    "id": "custom-vocabulary",
+    "category": "dictionary",
+    "input": "ник проверкка",
+    "expected": "Ник проверкка.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "custom_words": [
+          "проверкка"
+        ]
+      }
+    }
+  },
+  {
+    "id": "short-terms",
+    "category": "dictionary",
+    "input": "Rest буст сотто",
+    "expected": "Rest буст Sotto.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "ambiguous-brands",
+    "category": "dictionary",
+    "input": "гитхаб и гитлаб",
+    "expected": "GitHub и GitLab.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "custom_words": [
+          "GitHub",
+          "GitLab"
+        ]
+      }
+    }
+  },
+  {
+    "id": "dictionary-order",
+    "category": "dictionary",
+    "input": "гитхаб и гитлаб",
+    "expected": "GitHub и GitLab.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "custom_words": [
+          "GitLab",
+          "GitHub"
+        ]
+      }
+    }
+  },
+  {
+    "id": "spelling-disabled",
+    "category": "settings",
+    "input": "по итогуу",
+    "expected": "По итогуу.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "correct_spelling": false
+      }
+    }
+  },
+  {
+    "id": "formatting-disabled",
+    "category": "settings",
+    "input": "ну итогуу,пример",
+    "expected": "ну итогуу,пример",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "auto-language",
+    "category": "language",
+    "input": "по итогуу",
+    "expected": "По итогуу.",
+    "config": {
+      "language": "auto"
+    }
+  },
+  {
+    "id": "foreign-language",
+    "category": "language",
+    "input": "по итогуу",
+    "expected": "По итогуу.",
+    "config": {
+      "language": "uk"
+    }
+  },
+  {
+    "id": "german-pronoun",
+    "category": "language",
+    "input": "Er kommt um acht",
+    "expected": "Er kommt um acht.",
+    "config": {
+      "language": "de"
+    }
+  },
+  {
+    "id": "english-fillers",
+    "category": "language",
+    "input": "Um, this works",
+    "expected": "This works.",
+    "config": {
+      "language": "en"
+    }
+  },
+  {
+    "id": "empty",
+    "category": "boundary",
+    "input": "",
+    "expected": ""
+  },
+  {
+    "id": "silence-filler",
+    "category": "boundary",
+    "input": "эээ",
+    "expected": "",
+    "transcription_expected": "эээ"
+  },
+  {
+    "id": "protected-hallucination-code",
+    "category": "delivery",
+    "input": "`Amara.org`",
+    "expected": "`Amara.org`"
+  },
+  {
+    "id": "pure-hallucination",
+    "category": "delivery",
+    "input": "Subtitles by the Amara.org community",
+    "expected": ""
+  },
+  {
+    "id": "replacement-before-silence-filter",
+    "category": "delivery",
+    "input": "Thank you",
+    "expected": "Благодарю.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "Thank you",
+          "replace": "благодарю",
+          "match": "phrase"
+        }
+      ]
+    }
+  },
+  {
+    "id": "explicit-delete",
+    "category": "delivery",
+    "input": "убрать целиком",
+    "expected": "",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "убрать целиком",
+          "replace": "",
+          "match": "phrase"
+        }
+      ]
+    }
+  },
+  {
+    "id": "hallucination-cleanup-disabled",
+    "category": "delivery",
+    "input": "Thank you",
+    "expected": "Thank you.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "remove_hallucinations": false
+      }
+    }
+  },
+  {
+    "id": "english-address-punctuation",
+    "category": "protected-token",
+    "input": "name@example.com!next",
+    "expected": "name@example.com!Next."
+  },
+  {
+    "id": "explicit-delete-separate-words",
+    "category": "delivery",
+    "input": "foo bar",
+    "expected": "",
+    "config": {
+      "language": "en",
+      "replacement_rules": [
+        {
+          "find": "foo",
+          "replace": ""
+        },
+        {
+          "find": "bar",
+          "replace": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": "explicit-whitespace-replacement",
+    "category": "delivery",
+    "input": "foo",
+    "expected": "",
+    "config": {
+      "language": "en",
+      "replacement_rules": [
+        {
+          "find": "foo",
+          "replace": "  "
+        }
+      ]
+    }
+  },
+  {
+    "id": "adjacent-files",
+    "category": "protected-token",
+    "input": "открой foo.txt,bar.txt;Cargo.toml",
+    "expected": "Открой foo.txt,bar.txt;Cargo.toml."
+  },
+  {
+    "id": "email-next-to-file",
+    "category": "protected-token",
+    "input": "контакт:name@example.com,foo.txt",
+    "expected": "Контакт:name@example.com,foo.txt."
+  },
+  {
+    "id": "keep-short-ambiguous-transposition",
+    "category": "conservative-correction",
+    "input": "когда появилось слово какда",
+    "expected": "Когда появилось слово какда.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "short-function-word-duplication",
+    "category": "conservative-correction",
+    "input": "сделаем такк и тутт проверим",
+    "expected": "Сделаем так и тут проверим.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "preserve-technical-type",
+    "category": "conservative-correction",
+    "input": "поле типа string, объект типа записи",
+    "expected": "Поле типа string, объект типа записи.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "hugging-face-with-preposition",
+    "category": "conservative-correction",
+    "input": "модели с Huгiнг Face доступны",
+    "expected": "Модели с Hugging Face доступны.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "overlay-mixed-script",
+    "category": "conservative-correction",
+    "input": "открыть оверлеaйт и оверлей",
+    "expected": "Открыть оверлей и оверлей.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ],
+        "custom_words": [
+          "оверлей"
+        ]
+      }
+    }
+  },
+  {
+    "id": "separate-dictation-terms",
+    "category": "conservative-correction",
+    "input": "оверлей, вызов доп и drag and drop",
+    "expected": "Оверлей, вызов доп и drag and drop.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ],
+        "custom_words": [
+          "оверлей"
+        ]
+      }
+    }
+  },
+  {
+    "id": "latin-identifiers-not-fuzzy",
+    "category": "conservative-correction",
+    "input": "string staging spring",
+    "expected": "String staging spring.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "local-paragraphs",
+    "category": "paragraphs",
+    "input": "Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи.",
+    "expected": "Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи.\n\nЭто подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи.\n\nЭто подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "split_paragraphs": true,
+        "collapse_phrase_loops": false
+      }
+    }
+  },
+  {
+    "id": "local-paragraphs-disabled",
+    "category": "paragraphs",
+    "input": "Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи.",
+    "expected": "Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи. Это подробное предложение описывает настройку приложения и поведение его интерфейса при обработке записи.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "split_paragraphs": false,
+        "collapse_phrase_loops": false
+      }
+    }
+  },
+  {
+    "id": "preserve-russian-term-inflections",
+    "category": "conservative-correction",
+    "input": "настройки оверлея, два оверлея, оверлеи и оверлеев, оверлейда",
+    "expected": "Настройки оверлея, два оверлея, оверлеи и оверлеев, оверлейда.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ],
+        "custom_words": [
+          "оверлей"
+        ]
+      }
+    }
+  },
+  {
+    "id": "dictionary-preserves-paragraph-boundaries",
+    "category": "paragraphs",
+    "input": "Hugging\n\nFace",
+    "expected": "Hugging\n\nFace.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "capitalized-hesitations",
+    "category": "fillers",
+    "input": "А-а, проверим схему. Хмм, затем сохраним результат.",
+    "expected": "Проверим схему. Затем сохраним результат."
+  },
+  {
+    "id": "capitalized-eh-after-period",
+    "category": "fillers",
+    "input": "Проверка завершена.Э теперь сохраним результат.",
+    "expected": "Проверка завершена. Теперь сохраним результат."
+  },
+  {
+    "id": "capitalized-held-sounds",
+    "category": "fillers",
+    "input": "Э-э, М-м-м, О-о, Ааа, всё готово.",
+    "expected": "Всё готово."
+  },
+  {
+    "id": "drawn-conjunction",
+    "category": "fillers",
+    "input": "И-и-и проверим схему и-и-и сохраним результат.",
+    "expected": "И проверим схему и сохраним результат."
+  },
+  {
+    "id": "single-letter-words",
+    "category": "fillers",
+    "input": "Речь о проекте, а затем и о тестировании.",
+    "expected": "Речь о проекте, а затем и о тестировании."
+  },
+  {
+    "id": "initials-and-acronyms",
+    "category": "fillers",
+    "input": "Доклад подготовили М. А. Иванов и Э. Р. Соколов для АА и ММ.",
+    "expected": "Доклад подготовили М. А. Иванов и Э. Р. Соколов для АА и ММ."
+  },
+  {
+    "id": "hesitations-in-code",
+    "category": "fillers",
+    "input": "Пример: `А-а, Хмм, И-и-и`.",
+    "expected": "Пример: `А-а, Хмм, И-и-и`."
+  },
+  {
+    "id": "hesitations-disabled",
+    "category": "fillers",
+    "input": "А-а, Хмм, И-и-и проверим схему.",
+    "expected": "А-а, Хмм, И-и-и проверим схему.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "remove_fillers": false
+      }
+    }
+  },
+  {
+    "id": "hesitation-replacement-priority",
+    "category": "fillers",
+    "input": "Хмм, проверим схему.",
+    "expected": "Маркер, проверим схему.",
+    "config": {
+      "language": "ru",
+      "replacement_rules": [
+        {
+          "find": "Хмм",
+          "replace": "маркер",
+          "match": "word",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "capitalized-sound-only",
+    "category": "fillers",
+    "input": "А-а",
+    "expected": "",
+    "transcription_expected": "А-а"
+  },
+  {
+    "id": "conjunction-only",
+    "category": "fillers",
+    "input": "И-и-и",
+    "expected": "И."
+  },
+  {
+    "id": "hesitation-inside-compound",
+    "category": "fillers",
+    "input": "Это Хмм-тест и-и-и-тест.",
+    "expected": "Это Хмм-тест и-и-и-тест."
+  },
+  {
+    "id": "capital-letter-name",
+    "category": "fillers",
+    "input": "Сравни букву Э и букву М.",
+    "expected": "Сравни букву Э и букву М."
+  },
+  {
+    "id": "nonbreaking-hyphen-fillers",
+    "category": "fillers",
+    "input": "Это Хмм‑тест и-и-и‑тест.",
+    "expected": "Это Хмм‑тест и-и-и‑тест."
+  },
+  {
+    "id": "filler-preserves-clause-comma",
+    "category": "fillers",
+    "input": "Изменим описание А-а, чтобы его было проще прочитать.",
+    "expected": "Изменим описание, чтобы его было проще прочитать."
+  },
+  {
+    "id": "filler-between-commas",
+    "category": "fillers",
+    "input": "Продолжим, Хмм, после проверки.",
+    "expected": "Продолжим, после проверки."
+  },
+  {
+    "id": "brands-hosting",
+    "category": "term-aliases",
+    "input": "Открой Cloud flayer и Gidhap Pages",
+    "expected": "Открой Cloudflare и GitHub Pages.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-github",
+    "category": "term-aliases",
+    "input": "Проверь гидхабе, гитхапе и Githabe",
+    "expected": "Проверь GitHub, GitHub и GitHub.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-analytics",
+    "category": "term-aliases",
+    "input": "Проверь постхоg, пост хок и пост хоги",
+    "expected": "Проверь PostHog, PostHog и PostHog.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-whisper-flow",
+    "category": "term-aliases",
+    "input": "Сравни Wisper Turbo, Wisper Flow и Wиспер",
+    "expected": "Сравни Whisper Turbo, Wispr Flow и Whisper.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-models",
+    "category": "term-aliases",
+    "input": "Сравни паракита, парокит и Гига АМ",
+    "expected": "Сравни Parakeet, Parakeet и GigaAM.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-files",
+    "category": "term-aliases",
+    "input": "Обнови Ridmi и файл AgencMD",
+    "expected": "Обнови README и файл AGENTS.md.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-worktree",
+    "category": "term-aliases",
+    "input": "Проверь vork-tри, Workри и ветку мейн",
+    "expected": "Проверь worktree, worktree и ветку мейн.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-origin",
+    "category": "term-aliases",
+    "input": "Сверь Origin Mane и Originl mane",
+    "expected": "Сверь origin/main и origin/main.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-testing",
+    "category": "term-aliases",
+    "input": "Проверь Playrihte, GUnit и Rest Asuret",
+    "expected": "Проверь Playwright, JUnit и REST Assured.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-rest",
+    "category": "term-aliases",
+    "input": "Сравни ресташуред, реста шурад и ресташурт",
+    "expected": "Сравни REST Assured, REST Assured и REST Assured.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-assistant",
+    "category": "term-aliases",
+    "input": "Открой клауд код и обнови селениум",
+    "expected": "Открой Claude Code и обнови Selenium.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "claude-code-latin-alias",
+    "category": "term-aliases",
+    "input": "Открой Cloud Coda, cloud code и cloudcode.",
+    "expected": "Открой Claude Code, Claude Code и Claude Code.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-acronyms",
+    "category": "term-aliases",
+    "input": "Проверь LLМ, юай и SQEL",
+    "expected": "Проверь LLM, UI и SQL.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-app",
+    "category": "term-aliases",
+    "input": "Обнови логотип сотто",
+    "expected": "Обнови логотип Sotto.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-prose",
+    "category": "term-aliases",
+    "input": "Трудовой кодекс, соты, пост охраны и танец в ритме музыки",
+    "expected": "Трудовой кодекс, соты, пост охраны и танец в ритме музыки.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-english",
+    "category": "term-aliases",
+    "input": "Maine has a cloud cover. Tell me a story about a whisper and a main road.",
+    "expected": "Maine has a cloud cover. Tell me a story about a whisper and a main road.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-boundaries",
+    "category": "term-aliases",
+    "input": "Проверь myGidhap, GidhapExtra, пост. Хог и cloud, flayer",
+    "expected": "Проверь myGidhap, GidhapExtra, пост. Хог и cloud, flayer.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-protected",
+    "category": "term-aliases",
+    "input": "Проверь `Gidhap Wisper` и https://Gidhap.test/Wisper, затем Gidhap",
+    "expected": "Проверь `Gidhap Wisper` и https://Gidhap.test/Wisper, затем GitHub.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-disabled",
+    "category": "term-aliases",
+    "input": "Проверь Gidhap и Wisper",
+    "expected": "Проверь Gidhap и Wisper.",
+    "config": {
+      "language": "ru"
+    }
+  },
+  {
+    "id": "brands-with-cleanup-off",
+    "category": "term-aliases",
+    "input": "Проверь Gidhap и Wisper",
+    "expected": "Проверь GitHub и Whisper",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled": false,
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-user-spelling",
+    "category": "term-aliases",
+    "input": "Проверь Gidhap",
+    "expected": "Проверь Github.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ],
+        "custom_words": [
+          "Github"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-longer-disabled",
+    "category": "term-aliases",
+    "input": "Сравни Wisper Flow и Wisper Turbo",
+    "expected": "Сравни Wisper Flow и Whisper Turbo.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "custom_words": [
+          "Whisper"
+        ]
+      }
+    }
+  },
+  {
+    "id": "brands-replacement-priority",
+    "category": "term-aliases",
+    "input": "Проверь Gidhap и Wisper",
+    "expected": "Проверь внутренний портал и Whisper.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      },
+      "replacement_rules": [
+        {
+          "id": "brand",
+          "find": "Gidhap",
+          "replace": "внутренний портал",
+          "enabled": true,
+          "match": "word",
+          "stage": "pre_llm"
+        }
+      ]
+    }
+  },
+  {
+    "id": "brands-en-identifiers",
+    "category": "term-aliases",
+    "input": "Keep Gidhap_id, `Wisper` and GitHub.com unchanged.",
+    "expected": "Keep Gidhap_id, `Wisper` and GitHub.com unchanged.",
+    "config": {
+      "language": "en",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-companies",
+    "category": "thematic-dictionaries",
+    "input": "Сравни мета, антропик и опен аи",
+    "expected": "Сравни мета, Anthropic и OpenAI.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-assistants",
+    "category": "thematic-dictionaries",
+    "input": "Сравни чат джипити, джемини и клод",
+    "expected": "Сравни ChatGPT, Gemini и клод.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-compound-names",
+    "category": "thematic-dictionaries",
+    "input": "Открой мета эй ай, клод и гитхаб копайлот",
+    "expected": "Открой Meta AI, клод и GitHub Copilot.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-claude-models",
+    "category": "thematic-dictionaries",
+    "input": "Сравни клод опус и клод соннет",
+    "expected": "Сравни Claude Opus и Claude Sonnet.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-models",
+    "category": "thematic-dictionaries",
+    "input": "Сравни дипсик, квен и немотрон",
+    "expected": "Сравни DeepSeek, Qwen и Nemotron.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-local-tools",
+    "category": "thematic-dictionaries",
+    "input": "Открой оллама, эл эм студио и опн роутер",
+    "expected": "Открой Ollama, LM Studio и OpenRouter.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-speech-services",
+    "category": "thematic-dictionaries",
+    "input": "Проверь элевен лабс, дипграм и ассембли эй ай",
+    "expected": "Проверь ElevenLabs, Deepgram и AssemblyAI.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-apps",
+    "category": "thematic-dictionaries",
+    "input": "Открой ноушен, фигму и телеграм",
+    "expected": "Открой Notion, Figma и Telegram.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-documents",
+    "category": "thematic-dictionaries",
+    "input": "Открой гугл докс и майкрософт эксель",
+    "expected": "Открой Google Docs и Microsoft Excel.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-infrastructure",
+    "category": "thematic-dictionaries",
+    "input": "Сравни версел, супабейс и нетлифай",
+    "expected": "Сравни Vercel, Supabase и Netlify.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-acronyms",
+    "category": "thematic-dictionaries",
+    "input": "Проверь эй дабл ю эс и икс эй ай",
+    "expected": "Проверь AWS и xAI.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-homophones",
+    "category": "thematic-dictionaries",
+    "input": "Сравни грок и Groq",
+    "expected": "Сравни грок и Groq.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-ordinary-russian",
+    "category": "thematic-dictionaries",
+    "input": "Смета, метаданные, лампа, лама, кодекс, курсор и обсидиан",
+    "expected": "Смета, метаданные, лампа, лама, кодекс, курсор и обсидиан.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-ordinary-english",
+    "category": "thematic-dictionaries",
+    "input": "An apple, a notion, a linear graph and a cursor. Zoom in and slack off.",
+    "expected": "An apple, a notion, a linear graph and a cursor. Zoom in and slack off.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-protected",
+    "category": "thematic-dictionaries",
+    "input": "Проверь `мета ноушен` и https://meta.test, затем ноушен",
+    "expected": "Проверь `мета ноушен` и https://meta.test, затем Notion.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-sentence-boundary",
+    "category": "thematic-dictionaries",
+    "input": "Сравни мета. Эй ай и гугл, докс",
+    "expected": "Сравни мета. Эй ай и Google, докс.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-disabled",
+    "category": "preservation",
+    "input": "Открой мета и ноушен",
+    "expected": "Открой мета и ноушен.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-dropbox-control",
+    "category": "preservation",
+    "input": "Настрой чекбокс и дропбокс",
+    "expected": "Настрой чекбокс и дропбокс.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-provider-companies",
+    "category": "thematic-dictionaries",
+    "input": "Сравни мистрал, мистрал эй ай и монашот",
+    "expected": "Сравни Mistral, Mistral AI и Moonshot AI.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-weather",
+    "category": "preservation",
+    "input": "Холодный ветер мистраль",
+    "expected": "Холодный ветер мистраль.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "thematic-ordinary-homonyms",
+    "category": "thematic-dictionaries",
+    "input": "Мы ездили в штат Мейн смотреть картины Клод Моне, а мета этого текста простая",
+    "expected": "Мы ездили в штат Мейн смотреть картины Клод Моне, а мета этого текста простая.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "ai_voice",
+          "work_apps"
+        ]
+      }
+    }
+  },
+  {
+    "id": "personal-terms-keep-fuzzy-matching",
+    "category": "thematic-dictionaries",
+    "input": "Запусти клоуд код и открой нотион",
+    "expected": "Запусти Claude Code и открой Notion.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "enabled_presets": [
+          "development",
+          "work_apps"
+        ],
+        "dictionary_sets": [
+          {
+            "id": "mine",
+            "name": "Мои",
+            "description": "",
+            "enabled": true,
+            "words": [
+              "Claude Code",
+              "Notion"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "filler-cut-off-before-word",
+    "category": "fillers",
+    "input": "Как думаешь, э- через неделю успеем",
+    "expected": "Как думаешь, через неделю успеем.",
+    "config": {
+      "language": "ru"
+    }
+  },
+  {
+    "id": "filler-cut-off-before-comma",
+    "category": "fillers",
+    "input": "Я сделал свой э-, свою версию",
+    "expected": "Я сделал свой, свою версию.",
+    "config": {
+      "language": "ru"
+    }
+  },
+  {
+    "id": "filler-after-sentence-keeps-single-dot",
+    "category": "fillers",
+    "input": "Раз, два. А-а-а. Это проверка",
+    "expected": "Раз, два. Это проверка.",
+    "config": {
+      "language": "ru"
+    }
+  },
+  {
+    "id": "filler-trailing-ellipsis",
+    "category": "fillers",
+    "input": "Шесть, семь. А-а-а..",
+    "expected": "Шесть, семь.",
+    "config": {
+      "language": "ru"
+    }
+  },
+  {
+    "id": "filler-before-sentence-end-keeps-dot",
+    "category": "fillers",
+    "input": "Ещё добавлено А-а. Дальше проверим",
+    "expected": "Ещё добавлено. Дальше проверим.",
+    "config": {
+      "language": "ru"
+    }
+  },
+  {
+    "id": "negation-kept-ru",
+    "category": "preservation",
+    "input": "ну я не хочу это мержить никогда",
+    "expected": "Я не хочу это мержить никогда."
+  },
+  {
+    "id": "negation-kept-en",
+    "category": "preservation",
+    "input": "um so like I'd prefer to never merge this and we don't ship it",
+    "expected": "So I'd prefer to never merge this and we don't ship it.",
+    "config": {
+      "language": "en",
+      "text_formatting": {
+        "parasite_sets": [
+          "ru",
+          "en"
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-number-kept",
+    "category": "preservation",
+    "input": "пункт 5 проверить логи пункт 6 перезапустить сервис",
+    "expected": "Пункт 5 проверить логи пункт 6 перезапустить сервис."
+  },
+  {
+    "id": "metres-after-number",
+    "category": "preservation",
+    "input": "высота 123 м и ширина 20 м",
+    "expected": "Высота 123 м и ширина 20 м."
+  },
+  {
+    "id": "metres-decimal-and-range",
+    "category": "preservation",
+    "input": "длина 3,5 м, запас 10–12 м.",
+    "expected": "Длина 3,5 м, запас 10–12 м."
+  },
+  {
+    "id": "cyrillic-letter-name",
+    "category": "preservation",
+    "input": "буква м обозначает метры",
+    "expected": "Буква м обозначает метры."
+  },
+  {
+    "id": "units-en",
+    "category": "preservation",
+    "input": "the length is 12 m and the width is 3 mm",
+    "expected": "The length is 12 m and the width is 3 mm.",
+    "config": {"language": "en"}
+  },
+  {
+    "id": "held-m-still-removed",
+    "category": "fillers",
+    "input": "ммм, проверим длину 12 м",
+    "expected": "Проверим длину 12 м."
+  },
+  {
+    "id": "english-compound-is-prose",
+    "category": "preservation",
+    "input": "it comes back down almost instantly",
+    "expected": "It comes back down almost instantly.",
+    "config": {"language": "en", "text_formatting": {"enabled_presets": ["development", "ai_voice"]}}
+  },
+  {
+    "id": "english-compound-in-russian-mode",
+    "category": "preservation",
+    "input": "фраза back down не является термином",
+    "expected": "Фраза back down не является термином.",
+    "config": {"language": "ru", "text_formatting": {"enabled_presets": ["development"]}}
+  },
+  {
+    "id": "explicit-compound-alias-still-corrected",
+    "category": "term-aliases",
+    "input": "configure cloud flayer for this project",
+    "expected": "Configure Cloudflare for this project.",
+    "config": {"language": "en", "text_formatting": {"custom_words": ["Cloudflare"]}}
+  },
+  {
+    "id": "transliterated-term-still-corrected",
+    "category": "term-aliases",
+    "input": "сохрани маркдаун",
+    "expected": "Сохрани Markdown.",
+    "config": {"language": "ru", "text_formatting": {"enabled_presets": ["development"]}}
+  },
+  {
+    "id": "millimetres-kept",
+    "category": "preservation",
+    "input": "толщина 35 мм и запас 2мм",
+    "expected": "Толщина 35 мм и запас 2мм."
+  },
+  {
+    "id": "millimetres-decimal-range-and-nbsp",
+    "category": "preservation",
+    "input": "длина 3,5 мм, запас 10–12 мм",
+    "expected": "Длина 3,5 мм, запас 10–12 мм."
+  },
+  {
+    "id": "millimetres-and-hesitation",
+    "category": "fillers",
+    "input": "ммм, толщина 35 мм, мм, проверим",
+    "expected": "Толщина 35 мм, проверим."
+  },
+  {
+    "id": "era-abbreviation-kept",
+    "category": "preservation",
+    "input": "это произошло в 120 году н. э. и продолжалось до 125 года",
+    "expected": "Это произошло в 120 году н. э. и продолжалось до 125 года."
+  },
+  {
+    "id": "before-era-abbreviation-kept",
+    "category": "preservation",
+    "input": "в 200 году до н.э. появилась запись",
+    "expected": "В 200 году до н.э. появилась запись."
+  },
+  {
+    "id": "measurements-formatting-disabled",
+    "category": "preservation",
+    "input": "ммм толщина 35 мм в 120 году н. э.",
+    "expected": "ммм толщина 35 мм в 120 году н. э.",
+    "config": {"language":"ru","text_formatting":{"enabled":false}}
+  },
+  {
+    "id": "explicit-measurement-replacement",
+    "category": "replacements",
+    "input": "толщина 35 мм",
+    "expected": "Толщина 35 миллиметров.",
+    "config": {"language":"ru","replacement_rules":[{"id":"unit","find":"мм","replace":"миллиметров","enabled":true,"match":"word","stage":"pre_llm"}]}
+  },
+  {
+    "id": "cyrillic-term-keeps-english-prose",
+    "category": "dictionary-preservation",
+    "input": "Please scroll down.",
+    "expected": "Please scroll down.",
+    "config": {"language":"en","text_formatting":{"enabled":true,"custom_words":["скролл"],"enabled_presets":[],"remove_parasites":false}}
+  },
+  {
+    "id": "custom-term-keeps-following-preposition",
+    "category": "dictionary-preservation",
+    "input": "Есть скилл с созданием задач.",
+    "expected": "Есть скилл с созданием задач.",
+    "config": {"language":"ru","text_formatting":{"enabled":true,"custom_words":["skills"],"enabled_presets":[],"remove_parasites":false}}
+  },
+  {
+    "id": "cyrillic-term-corrects-cyrillic-spelling",
+    "category": "dictionary-correction",
+    "input": "Убери горизонтальный скрулл.",
+    "expected": "Убери горизонтальный скролл.",
+    "config": {"language":"ru","text_formatting":{"enabled":true,"custom_words":["скролл"],"enabled_presets":[],"remove_parasites":false}}
+  },
+  {
+    "id": "latin-term-restores-cyrillic-spelling",
+    "category": "dictionary-correction",
+    "input": "Добавь эти скиллы.",
+    "expected": "Добавь эти skills.",
+    "config": {"language":"ru","text_formatting":{"enabled":true,"custom_words":["skills"],"enabled_presets":[],"remove_parasites":false}}
+  },
+  {
+    "id": "explicit-rule-can-transliterate-latin-word",
+    "category": "replacements",
+    "input": "Please scroll down.",
+    "expected": "Please скролл down.",
+    "config": {"language":"en","text_formatting":{"custom_words":["скролл"],"enabled_presets":[]},"replacement_rules":[{"id":"term","find":"scroll","replace":"скролл","enabled":true,"match":"word","stage":"pre_llm"}]}
+  },
+  {
+    "id": "cyrillic-consonant-term-keeps-inflections",
+    "category": "dictionary-preservation",
+    "input": "проверь скроллы, нет скролла, управляй скроллом, между скроллами",
+    "expected": "Проверь скроллы, нет скролла, управляй скроллом, между скроллами.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["скролл"],"enabled_presets":[]}}
+  },
+  {
+    "id": "latin-term-keeps-russian-ending",
+    "category": "dictionary-correction",
+    "input": "используй другие harnessы",
+    "expected": "Используй другие harnessы.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["harness"],"enabled_presets":[]}}
+  },
+  {
+    "id": "reviewed-mcp-aliases-when-enabled",
+    "category": "term-aliases",
+    "input": "проверь Мцп и Мсип подключение",
+    "expected": "Проверь MCP и MCP подключение.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["MCP"],"enabled_presets":[]}}
+  },
+  {
+    "id": "reviewed-mcp-aliases-when-disabled",
+    "category": "dictionary-preservation",
+    "input": "проверь Мцп и Мсип подключение",
+    "expected": "Проверь Мцп и Мсип подключение.",
+    "config": {"language":"ru","text_formatting":{"custom_words":[],"enabled_presets":[]}}
+  },
+  {
+    "id": "mcp-keeps-other-acronyms",
+    "category": "dictionary-preservation",
+    "input": "поддержка МСП и МЦПК",
+    "expected": "Поддержка МСП и МЦПК.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["MCP"],"enabled_presets":[]}}
+  },
+  {
+    "id": "reviewed-harness-alias",
+    "category": "term-aliases",
+    "input": "настрой харнаш",
+    "expected": "Настрой harness.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["harness"],"enabled_presets":[]}}
+  },
+  {
+    "id": "explicit-rule-can-change-inflected-term",
+    "category": "replacements",
+    "input": "настрой скроллы",
+    "expected": "Настрой scrollbars.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["скролл"],"enabled_presets":[]},"replacement_rules":[{"id":"plural","find":"скроллы","replace":"scrollbars","enabled":true,"match":"word","stage":"pre_llm"}]}
+  },
+  {
+    "id": "incomplete-fixed-expression-keeps-recognized-words",
+    "category": "preservation",
+    "input": "но в общем целом решение работает",
+    "expected": "Но в общем целом решение работает."
+  },
+  {
+    "id": "incomplete-fixed-expression-honors-custom-deletion",
+    "category": "custom-cleanup",
+    "input": "но в общем целом решение работает",
+    "expected": "Но целом решение работает.",
+    "config": {"language":"ru","text_formatting":{"custom_parasite_words":["в общем"]}}
+  },
+  {
+    "id": "similar-padding-remains-removable",
+    "category": "cleanup",
+    "input": "в общем целиком всё готово",
+    "expected": "Целиком всё готово.",
+    "config": {"language":"ru","text_formatting":{"custom_parasite_words":["в общем"]}}
+  },
+  {
+    "id": "llama-cpp-personal-term-restores-technical-name",
+    "category": "dictionary-correction",
+    "input": "используй лама Cpp",
+    "expected": "Используй llama.cpp.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["llama.cpp"],"enabled_presets":[]}}
+  },
+  {
+    "id": "llama-cpp-absent-term-keeps-raw-name",
+    "category": "dictionary-preservation",
+    "input": "используй лама Cpp",
+    "expected": "Используй лама Cpp.",
+    "config": {"language":"ru","text_formatting":{"custom_words":[],"enabled_presets":[]}}
+  },
+  {
+    "id": "llama-cpp-preserves-a-conjunction",
+    "category": "dictionary-preservation",
+    "input": "здесь лама и Cpp",
+    "expected": "Здесь лама и Cpp.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["llama.cpp"],"enabled_presets":[]}}
+  },
+  {
+    "id": "negative-phrase-restart-preserves-scope",
+    "category": "preservation",
+    "input": "не с первого раза, с первого раза всё получилось",
+    "expected": "Не с первого раза, с первого раза всё получилось."
+  },
+  {
+    "id": "negative-number-phrase-restart-preserves-scope",
+    "category": "preservation",
+    "input": "не через пять минут, через пять минут я буду занят",
+    "expected": "Не через пять минут, через пять минут я буду занят."
+  },
+  {
+    "id": "negative-phrase-restart-after-filler-cleanup",
+    "category": "preservation",
+    "input": "ну не с первого раза типа с первого раза всё получилось",
+    "expected": "Не с первого раза с первого раза всё получилось."
+  },
+  {
+    "id": "negative-phrase-restart-after-word-deduplication",
+    "category": "preservation",
+    "input": "не с первого первого раза, с первого раза всё получилось",
+    "expected": "Не с первого раза, с первого раза всё получилось."
+  },
+  {
+    "id": "negative-phrase-restart-with-modifier",
+    "category": "preservation",
+    "input": "не совсем с первого раза, с первого раза всё получилось",
+    "expected": "Не совсем с первого раза, с первого раза всё получилось."
+  },
+  {
+    "id": "english-negative-phrase-restart",
+    "category": "preservation",
+    "input": "not after the first restart, after the first restart it worked",
+    "expected": "Not after the first restart, after the first restart it worked.",
+    "config": {"language":"en"}
+  },
+  {
+    "id": "whole-negative-clause-loop-still-collapses",
+    "category": "cleanup",
+    "input": "это не моя задача. это не моя задача.",
+    "expected": "Это не моя задача."
+  },
+  {
+    "id": "lexical-understanding-verb",
+    "category": "preservation",
+    "input": "ты понимаешь этот алгоритм?",
+    "expected": "Ты понимаешь этот алгоритм?"
+  },
+  {
+    "id": "lexical-understanding-verb-formal",
+    "category": "preservation",
+    "input": "вы понимаете эту задачу?",
+    "expected": "Вы понимаете эту задачу?"
+  },
+  {
+    "id": "lexical-colloquial-question-word",
+    "category": "preservation",
+    "input": "пришли чё нашли",
+    "expected": "Пришли чё нашли."
+  },
+  {
+    "id": "lexical-modality-phrase",
+    "category": "preservation",
+    "input": "как бы нам не потерять данные?",
+    "expected": "Как бы нам не потерять данные?"
+  },
+  {
+    "id": "lexical-general-case-qualifier",
+    "category": "preservation",
+    "input": "в общем случае это неверно",
+    "expected": "В общем случае это неверно."
+  },
+  {
+    "id": "explicit-ambiguous-word-cleanup-still-wins",
+    "category": "custom-cleanup",
+    "input": "ты понимаешь этот алгоритм?",
+    "expected": "Ты этот алгоритм?",
+    "config": {"language":"ru","text_formatting":{"custom_parasite_words":["понимаешь"]}}
+  },
+  {
+    "id": "explicit-negative-restart-replacement-still-wins",
+    "category": "replacements",
+    "input": "не с первого раза, с первого раза всё получилось",
+    "expected": "Со второй попытки всё получилось.",
+    "config": {"language":"ru","replacement_rules":[{"id":"restart","find":"не с первого раза, с первого раза","replace":"со второй попытки","enabled":true,"match":"phrase","stage":"pre_llm"}]}
+  },
+  {
+    "id": "pause-ellipsis-inline",
+    "category": "pause-punctuation",
+    "input": "можно... добавить изменения",
+    "expected": "Можно добавить изменения.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-joined",
+    "category": "pause-punctuation",
+    "input": "можно…добавить изменения",
+    "expected": "Можно добавить изменения.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-end",
+    "category": "pause-punctuation",
+    "input": "Готово...",
+    "expected": "Готово.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-question",
+    "category": "pause-punctuation",
+    "input": "Готово...?",
+    "expected": "Готово?",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-leading",
+    "category": "pause-punctuation",
+    "input": "... продолжим",
+    "expected": "Продолжим.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-empty",
+    "category": "pause-punctuation",
+    "input": "... \n …",
+    "expected": "",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-paragraph",
+    "category": "pause-punctuation",
+    "input": "Готово...\n\nПродолжим",
+    "expected": "Готово.\n\nПродолжим.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-code",
+    "category": "pause-punctuation",
+    "input": "пример: `fn(...args)`",
+    "expected": "Пример: `fn(...args)`",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-url",
+    "category": "pause-punctuation",
+    "input": "см https://example.org/a...b",
+    "expected": "См https://example.org/a...b.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-range",
+    "category": "pause-punctuation",
+    "input": "диапазон 1...5 и 1 … 5",
+    "expected": "Диапазон 1...5 и 1 … 5.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-filename",
+    "category": "pause-punctuation",
+    "input": "Cargo.toml... проверим",
+    "expected": "Cargo.toml проверим.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-plain-marks",
+    "category": "pause-punctuation",
+    "input": "готово. Продолжим? Да!",
+    "expected": "Готово. Продолжим? Да!",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-default-off",
+    "category": "pause-punctuation",
+    "input": "Можно... продолжить…",
+    "expected": "Можно... Продолжить…"
+  },
+  {
+    "id": "pause-ellipsis-formatting-off",
+    "category": "pause-punctuation",
+    "input": "готово...",
+    "expected": "готово...",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true,
+        "enabled": false
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-explicit-replacement",
+    "category": "pause-punctuation",
+    "input": "готово...",
+    "expected": "Принято.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      },
+      "replacement_rules": [
+        {
+          "id": "manual",
+          "find": "готово...",
+          "replace": "принято",
+          "match": "phrase",
+          "enabled": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "pause-ellipsis-quoted-ending",
+    "category": "pause-punctuation",
+    "input": "он сказал «готово...»",
+    "expected": "Он сказал «готово».",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "replacement-preserves-lowercase-titlecase-and-uppercase",
+    "category": "replacements",
+    "input": "alpha Alpha ALPHA",
+    "expected": "beta Beta BETA",
+    "config": {"language":"en","text_formatting":{"enabled":false},"replacement_rules":[{"id":"case","find":"alpha","replace":"beta","match":"word","preserve_case":true}]}
+  },
+  {
+    "id": "replacement-preserves-case-after-opening-punctuation",
+    "category": "replacements",
+    "input": "(alpha) (Alpha)",
+    "expected": "beta Beta",
+    "config": {"language":"en","text_formatting":{"enabled":false},"replacement_rules":[{"id":"case","find":"(alpha)","replace":"beta","match":"phrase","preserve_case":true}]}
+  },
+  {
+    "id": "replacement-word-mode-matches-punctuation-edged-terms",
+    "category": "replacements",
+    "input": "пишу на C++, XC++ и C++17",
+    "expected": "Пишу на cpp, XC++ и C++17.",
+    "config": {"language":"ru","replacement_rules":[{"id":"cpp","find":"C++","replace":"cpp","match":"word"}]}
+  },
+  {
+    "id": "replacement-deletion-collapses-adjacent-commas",
+    "category": "replacements",
+    "input": "это стоит, например, дорого",
+    "expected": "Это стоит, дорого.",
+    "config": {"language":"ru","replacement_rules":[{"id":"delete","find":"например","replace":"","match":"word"}]}
+  },
+  {
+    "id": "replacement-deletion-removes-comma-before-sentence-end",
+    "category": "replacements",
+    "input": "это стоит, например. а вот и пример",
+    "expected": "Это стоит. А вот и пример.",
+    "config": {"language":"ru","replacement_rules":[{"id":"delete","find":"например","replace":"","match":"word"}]}
+  },
+  {
+    "id": "replacement-deletion-removes-dangling-final-comma",
+    "category": "replacements",
+    "input": "это стоит, например",
+    "expected": "Это стоит.",
+    "config": {"language":"ru","replacement_rules":[{"id":"delete","find":"например","replace":"","match":"word"}]}
+  },
+  {
+    "id": "sentence-split-reuses-the-existing-separator",
+    "category": "sentence-style",
+    "input": "сегодня мы закончили работу над проектом, потом проверили сборку и обсудили дальнейшие планы на следующую неделю с командой вместе и назначили ответственных. и я сохранил отчёт",
+    "expected": "Сегодня мы закончили работу над проектом. Потом проверили сборку и обсудили дальнейшие планы на следующую неделю с командой вместе и назначили ответственных. И я сохранил отчёт.",
+    "config": {"language":"ru","text_formatting":{"split_sentences":true}}
+  },
+  {
+    "id": "sentence-case-distinguishes-numeric-and-sentence-periods",
+    "category": "sentence-style",
+    "input": "версия 3.14 работает. адрес 192.168.0.1 доступен. номер 3.14. дальше проверим",
+    "expected": "Версия 3.14 работает. Адрес 192.168.0.1 доступен. Номер 3.14. Дальше проверим.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "chat-style-lowercases-dictation-start",
+    "category": "sentence-style",
+    "input": "И завтра продолжим",
+    "expected": "и завтра продолжим",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-removes-only-the-final-sentence-period",
+    "category": "sentence-style",
+    "input": "И завтра продолжим. Потом сверим результаты.",
+    "expected": "и завтра продолжим. Потом сверим результаты",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-removes-the-final-period-and-capitalizes",
+    "category": "sentence-style",
+    "input": "и завтра продолжим.",
+    "expected": "И завтра продолжим",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-an-ellipsis",
+    "category": "sentence-style",
+    "input": "и завтра продолжим...",
+    "expected": "И завтра продолжим...",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-an-abbreviation-period",
+    "category": "sentence-style",
+    "input": "запиши стоимость в руб.",
+    "expected": "Запиши стоимость в руб.",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-removes-period-after-single-letter-word",
+    "category": "sentence-style",
+    "input": "Я.",
+    "expected": "я",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-removes-period-after-capitalized-single-letter-word",
+    "category": "sentence-style",
+    "input": "Я.",
+    "expected": "Я",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-removes-period-after-a-single-word-answer",
+    "category": "sentence-style",
+    "input": "Кто? Я.",
+    "expected": "Кто? Я",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-removes-period-after-a-quoted-question-and-answer",
+    "category": "sentence-style",
+    "input": "Он спросил «Кто?» Я.",
+    "expected": "он спросил «Кто?» Я",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-era-period",
+    "category": "sentence-style",
+    "input": "это произошло в 120 году н. э.",
+    "expected": "Это произошло в 120 году н. э.",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-multi-part-abbreviation-period",
+    "category": "sentence-style",
+    "input": "сократи до т. к.",
+    "expected": "Сократи до т. к.",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-preserves-quoted-compact-abbreviation-period",
+    "category": "sentence-style",
+    "input": "Используй «т.д.»",
+    "expected": "используй «т.д.»",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-including-abbreviation-period",
+    "category": "sentence-style",
+    "input": "пиши сокращённо т. ч.",
+    "expected": "Пиши сокращённо т. ч.",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-preserves-so-called-abbreviation-period",
+    "category": "sentence-style",
+    "input": "Сократи до т. н.",
+    "expected": "сократи до т. н.",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-removes-sentence-period-after-an-email",
+    "category": "sentence-style",
+    "input": "напиши на a@b.com.",
+    "expected": "Напиши на a@b.com",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-removes-period-after-a-pronoun",
+    "category": "sentence-style",
+    "input": "я горжусь им.",
+    "expected": "Я горжусь им",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-removes-period-after-ordinary-noun",
+    "category": "sentence-style",
+    "input": "Я люблю рис.",
+    "expected": "я люблю рис",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-a-final-figure-reference",
+    "category": "sentence-style",
+    "input": "подробнее на рис.",
+    "expected": "Подробнее на рис.",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-removes-the-period-after-a-food-noun-with-the-same-preposition",
+    "category": "sentence-style",
+    "input": "положи это на рис.",
+    "expected": "Положи это на рис",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "paragraphs-preserve-a-multi-word-institution-name",
+    "category": "paragraphs",
+    "input": "Перед прогулкой мы подробно обсудили маршрут, выбрали удобное время для встречи и договорились взять с собой воду, лёгкий перекус и запасную карту, чтобы спокойно провести весь день на свежем воздухе и вернуться домой к вечеру. Парк культуры и отдыха им. Горького открывается рано утром, поэтому мы успеем пройти вдоль набережной до того, как там соберутся посетители. После прогулки мы остановимся на обед, обсудим планы на следующую неделю и вернёмся домой до наступления темноты.",
+    "expected": "Перед прогулкой мы подробно обсудили маршрут, выбрали удобное время для встречи и договорились взять с собой воду, лёгкий перекус и запасную карту, чтобы спокойно провести весь день на свежем воздухе и вернуться домой к вечеру. Парк культуры и отдыха им. Горького открывается рано утром, поэтому мы успеем пройти вдоль набережной до того, как там соберутся посетители.\n\nПосле прогулки мы остановимся на обед, обсудим планы на следующую неделю и вернёмся домой до наступления темноты.",
+    "config": {"language":"ru","text_formatting":{"split_paragraphs":true}}
+  },
+  {
+    "id": "no-dot-style-removes-period-before-closing-quote",
+    "category": "sentence-style",
+    "input": "он сказал «готово.»",
+    "expected": "Он сказал «готово»",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-preserves-quoted-ellipsis-and-initial-period",
+    "category": "sentence-style",
+    "input": "он сказал «готово…» и подписался «Иванов А.»",
+    "expected": "Он сказал «готово…» и подписался «Иванов А.»",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "no-dot-style-follows-replacement-output",
+    "category": "sentence-style",
+    "input": "это конец",
+    "expected": "это fin",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false},"replacement_rules":[{"id":"end","find":"конец","replace":"fin.","match":"word"}]}
+  },
+  {
+    "id": "spelling-recognizes-sentence-ends-after-numbers-and-ordinary-words",
+    "category": "spelling",
+    "input": "версия 3.14. Вобщем всё готово. Это сделал я. Вобщем проверка прошла. Я люблю рис. Вобщем можно готовить.",
+    "expected": "Версия 3.14. В общем всё готово. Это сделал я. В общем проверка прошла. Я люблю рис. В общем можно готовить.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-keeps-a-name-after-an-abbreviated-namesake-marker",
+    "category": "spelling",
+    "input": "театр им. Ширене открыли вчера.",
+    "expected": "Театр им. Ширене открыли вчера.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-recognizes-a-pronoun-after-an-institution-mention",
+    "category": "spelling",
+    "input": "мы были в парке и помогли им. Вобщем всё готово.",
+    "expected": "Мы были в парке и помогли им. В общем всё готово.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-recognizes-the-end-of-a-single-word-answer",
+    "category": "spelling",
+    "input": "Кто? Я. Вобщем всё готово.",
+    "expected": "Кто? Я. В общем всё готово.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-keeps-a-name-after-a-protected-abbreviation",
+    "category": "spelling",
+    "input": "e.g. Ширене выступил.",
+    "expected": "e.g. Ширене выступил.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "no-dot-style-preserves-a-period-inside-unclosed-code",
+    "category": "sentence-style",
+    "input": "проверь `echo hello.",
+    "expected": "Проверь `echo hello.",
+    "config": {"language":"ru","text_formatting":{"final_punctuation":false}}
+  },
+  {
+    "id": "disabled-cleanup-keeps-the-recognizer-period",
+    "category": "sentence-style",
+    "input": "И завтра продолжим.",
+    "expected": "И завтра продолжим.",
+    "config": {"language":"ru","text_formatting":{"enabled":false,"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-preserves-leading-brand",
+    "category": "sentence-style",
+    "input": "GitHub уже открыт",
+    "expected": "GitHub уже открыт",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-lowercases-only-the-start",
+    "category": "sentence-style",
+    "input": "Hello there. GitHub is open!",
+    "expected": "hello there. GitHub is open!",
+    "config": {"language":"en","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-preserves-english-pronoun",
+    "category": "sentence-style",
+    "input": "I’ll check GitHub",
+    "expected": "I’ll check GitHub",
+    "config": {"language":"en","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-preserves-a-leading-technical-span",
+    "category": "sentence-style",
+    "input": "`GitHub` Уже открыт",
+    "expected": "`GitHub` Уже открыт",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-respects-the-cleanup-switch",
+    "category": "sentence-style",
+    "input": "И завтра продолжим",
+    "expected": "И завтра продолжим",
+    "config": {"language":"ru","text_formatting":{"enabled":false,"capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "chat-style-keeps-canonical-dictionary-case",
+    "category": "sentence-style",
+    "input": "Таури уже открыт",
+    "expected": "Tauri уже открыт",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false,"custom_words":["Tauri"]}}
+  },
+  {
+    "id": "chat-style-preserves-case-sensitive-replacement-matches",
+    "category": "sentence-style",
+    "input": "И завтра продолжим",
+    "expected": "а завтра продолжим",
+    "config": {"language":"ru","text_formatting":{"capitalize_sentences":false,"final_punctuation":false},"replacement_rules":[{"id":"first","find":"И","replace":"а","match":"word","enabled":true,"case_sensitive":true}]}
+  },
+  {
+    "id": "pause-ellipsis-independent-switch",
+    "category": "pause-punctuation",
+    "input": "Можно ... продолжить ...",
+    "expected": "можно продолжить",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true,
+        "normalize_spaces": false,
+        "capitalize_sentences": false,
+        "final_punctuation": false
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-English",
+    "category": "pause-punctuation",
+    "input": "We can... continue…",
+    "expected": "We can continue.",
+    "config": {
+      "language": "en",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-number-before-word",
+    "category": "pause-punctuation",
+    "input": "через 15...минут продолжим",
+    "expected": "Через 15 минут продолжим.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-before-capitalized-sentence",
+    "category": "pause-punctuation",
+    "input": "Я подумал... Может, позже",
+    "expected": "Я подумал. Может, позже.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-before-capitalized-sentence-en",
+    "category": "pause-punctuation",
+    "input": "We tried... Then it worked",
+    "expected": "We tried. Then it worked.",
+    "config": {
+      "language": "en",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-before-latin-term",
+    "category": "pause-punctuation",
+    "input": "используй... Docker для сборки",
+    "expected": "Используй Docker для сборки.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "pause-ellipsis-before-acronym",
+    "category": "pause-punctuation",
+    "input": "добавь... SQL запрос",
+    "expected": "Добавь SQL запрос.",
+    "config": {
+      "language": "ru",
+      "text_formatting": {
+        "normalize_ellipsis": true
+      }
+    }
+  },
+  {
+    "id": "joined-claude-code-builtin-aliases",
+    "category": "term-aliases",
+    "input": "Сравни клаудкод и клаудкода.",
+    "expected": "Сравни Claude Code и Claude Code.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "spaced-worktree-builtin-alias",
+    "category": "term-aliases",
+    "input": "Проверь ворк три перед запуском.",
+    "expected": "Проверь worktree перед запуском.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "mixed-chatgpt-builtin-alias",
+    "category": "term-aliases",
+    "input": "Открой чат GPT для проверки.",
+    "expected": "Открой ChatGPT для проверки.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["ai_voice"]}}
+  },
+  {
+    "id": "short-dotted-personal-term-alias",
+    "category": "term-aliases",
+    "input": "Выбери ZAI для проверки.",
+    "expected": "Выбери Z.ai для проверки.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Z.ai"],"enabled_presets":[]}}
+  },
+  {
+    "id": "new-aliases-stay-disabled",
+    "category": "dictionary-preservation",
+    "input": "Проверь клаудкод, ворк три, чат GPT и ZAI.",
+    "expected": "Проверь клаудкод, ворк три, чат GPT и ZAI.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":[],"custom_words":[]}}
+  },
+  {
+    "id": "new-aliases-do-not-cross-punctuation",
+    "category": "dictionary-preservation",
+    "input": "Проверь ворк, три и чат, GPT.",
+    "expected": "Проверь ворк, три и чат, GPT.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development","ai_voice"]}}
+  },
+  {
+    "id": "joined-aliases-keep-suffixes",
+    "category": "dictionary-preservation",
+    "input": "Проверь cloud coder, cloudcodes, клаудкодер и ворк трижды.",
+    "expected": "Проверь cloud coder, cloudcodes, клаудкодер и ворк трижды.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "new-aliases-keep-technical-spans",
+    "category": "dictionary-preservation",
+    "input": "Проверь `клаудкод ворк три чат GPT ZAI` и https://example.org/ZAI, файл ZAI.txt и mail@ZAI.test.",
+    "expected": "Проверь `клаудкод ворк три чат GPT ZAI` и https://example.org/ZAI, файл ZAI.txt и mail@ZAI.test.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development","ai_voice"],"custom_words":["Z.ai"]}}
+  },
+  {
+    "id": "joined-alias-obeys-explicit-replacement",
+    "category": "replacements",
+    "input": "Проверь клаудкод.",
+    "expected": "Проверь локальный инструмент.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]},"replacement_rules":[{"id":"local","find":"клаудкод","replace":"локальный инструмент","enabled":true,"match":"word","stage":"pre_llm"}]}
+  },
+  {
+    "id": "short-alias-preserves-unrelated-words",
+    "category": "dictionary-preservation",
+    "input": "Проверь Zain, bazai и Z.AI.",
+    "expected": "Проверь Zain, bazai и Z.AI.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Z.ai"],"enabled_presets":[]}}
+  },
+  {
+    "id": "new-aliases-apply-with-cleanup-off",
+    "category": "term-aliases",
+    "input": "клаудкод ворк три чат GPT ZAI",
+    "expected": "Claude Code worktree ChatGPT Z.ai",
+    "config": {"language":"ru","text_formatting":{"enabled":false,"enabled_presets":["development","ai_voice"],"custom_words":["Z.ai"]}}
+  },
+  {
+    "id": "claude-code-English-aliases-personal-term",
+    "category": "term-aliases",
+    "input": "Use cloud code and cloudcode.",
+    "expected": "Use Claude Code and Claude Code.",
+    "config": {"language":"en","text_formatting":{"enabled_presets":[],"custom_words":["Claude Code"]}}
+  },
+  {
+    "id": "claude-code-English-aliases-disabled",
+    "category": "dictionary-preservation",
+    "input": "Use cloud code and cloudcode.",
+    "expected": "Use cloud code and cloudcode.",
+    "config": {"language":"en","text_formatting":{"enabled_presets":[],"custom_words":[]}}
+  },
+  {
+    "id": "claude-code-English-aliases-technical-spans",
+    "category": "dictionary-preservation",
+    "input": "Проверь `cloud code cloudcode`, https://example.org/cloudcode, cloudcode.txt и C:\\cloudcode\\src.",
+    "expected": "Проверь `cloud code cloudcode`, https://example.org/cloudcode, cloudcode.txt и C:\\cloudcode\\src.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "claude-code-English-aliases-literal-terms-win",
+    "category": "dictionary-preservation",
+    "input": "Use Cloud Code and Cloudcode.",
+    "expected": "Use Cloud Code and Cloudcode.",
+    "config": {"language":"en","text_formatting":{"enabled_presets":["development"],"custom_words":["Cloud Code","Cloudcode"]}}
+  },
+  {
+    "id": "claude-code-English-aliases-explicit-rule-wins",
+    "category": "replacements",
+    "input": "Открой cloud code и cloudcode.",
+    "expected": "Открой локальный инструмент и Claude Code.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]},"replacement_rules":[{"id":"local","find":"cloud code","replace":"локальный инструмент","enabled":true,"match":"word","stage":"pre_llm"}]}
+  },
+  {
+    "id": "dictionary-preserves-unrelated-recognition",
+    "category": "russian-cleanup-regressions",
+    "input": "Проверь стоппинг и ссылки на редит.",
+    "expected": "Проверь стоппинг и ссылки на редит.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "dictionary-reviewed-staging-redis",
+    "category": "russian-cleanup-regressions",
+    "input": "Проверь стейджинг и рэдис.",
+    "expected": "Проверь staging и Redis.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "dictionary-preserves-russian-term-endings",
+    "category": "russian-cleanup-regressions",
+    "input": "Проверь endpointми, комиты, линтеры и пул реквестов.",
+    "expected": "Проверь endpointми, коммиты, линтеры и пул-реквестов.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "dictionary-base-forms-still-corrected",
+    "category": "russian-cleanup-regressions",
+    "input": "Проверь комит, линтер и пул реквест.",
+    "expected": "Проверь commit, linter и pull request.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "duplicate-preserves-predicate-after-to-est",
+    "category": "russian-cleanup-regressions",
+    "input": "То есть есть готовый ответ.",
+    "expected": "То есть есть готовый ответ.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "duplicate-preserves-correlative-chto",
+    "category": "russian-cleanup-regressions",
+    "input": "Не подходит, потому что что первый, что второй вариант медленные.",
+    "expected": "Не подходит, потому что что первый, что второй вариант медленные.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "duplicate-still-removes-stutter",
+    "category": "russian-cleanup-regressions",
+    "input": "Я я проверю ответ и и отправлю его.",
+    "expected": "Я проверю ответ и отправлю его.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "duplicate-keeps-sentence-boundary",
+    "category": "russian-cleanup-regressions",
+    "input": "То есть. Есть есть готовый ответ.",
+    "expected": "То есть. Есть готовый ответ.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "dictionary-explicit-replacement-keeps-priority",
+    "category": "russian-cleanup-regressions",
+    "input": "Проверь endpointми.",
+    "expected": "Проверь эндпоинтами.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]},"replacement_rules":[{"id":"ending","find":"endpointми","replace":"эндпоинтами","enabled":true,"match":"word"}]}
+  },
+  {
+    "id": "paragraph-medium-text-short-tail",
+    "category": "russian-cleanup-regressions",
+    "input": "Сначала проверим настройки приложения и убедимся, что выбранный язык подходит для текущей записи и результат сохраняется корректно. После этого откроем окно истории и проверим текст последней записи, чтобы убедиться в сохранности слов и правильном порядке предложений. Затем можно продолжить работу с другими записями и сравнить результаты обработки.",
+    "expected": "Сначала проверим настройки приложения и убедимся, что выбранный язык подходит для текущей записи и результат сохраняется корректно. После этого откроем окно истории и проверим текст последней записи, чтобы убедиться в сохранности слов и правильном порядке предложений.\n\nЗатем можно продолжить работу с другими записями и сравнить результаты обработки.",
+    "config": {"language":"ru","text_formatting":{"split_paragraphs":true}}
+  },
+  {
+    "id": "dictionary-endings-after-phonetic-folding",
+    "category": "dictionary-preservation",
+    "input": "Проверь данные на endpointе и новые пол реквесты.",
+    "expected": "Проверь данные на endpointе и новые пул-реквесты.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "dictionary-reviewed-alias-still-wins",
+    "category": "dictionary-correction",
+    "input": "Проверь гитхаба и ворк три.",
+    "expected": "Проверь GitHub и worktree.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "sentence-start-spelling",
+    "category": "russian-spelling",
+    "input": "Итогуу проверки достаточно. Компьюетр готов! Итогуу достаточно.",
+    "expected": "Итогу проверки достаточно. Компьютер готов! Итогу достаточно.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "sentence-start-preserves-mid-sentence-name",
+    "category": "russian-spelling",
+    "input": "Открой Итогуу и ИТОГУУ.",
+    "expected": "Открой Итогуу и ИТОГУУ.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "stable-word-splits",
+    "category": "russian-spelling",
+    "input": "Вобщем всё готово, какбудто ошибок нет.",
+    "expected": "В общем всё готово, как будто ошибок нет.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "stable-word-splits-preserve-valid-words",
+    "category": "russian-spelling",
+    "input": "Вообще также чтобы потом настроить приложение.",
+    "expected": "Вообще также чтобы потом настроить приложение.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-keeps-protected-terms",
+    "category": "russian-spelling",
+    "input": "Итогуу проверки вобщем готовы.",
+    "expected": "Итогуу проверки вобщем готовы.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["Итогуу","вобщем"]}}
+  },
+  {
+    "id": "spelling-splits-protected-code",
+    "category": "russian-spelling",
+    "input": "Проверь `вобщем итогуу`, https://example.org/вобщем и файл вобщем.txt.",
+    "expected": "Проверь `вобщем итогуу`, https://example.org/вобщем и файл вобщем.txt.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-start-after-code-keeps-name",
+    "category": "russian-spelling",
+    "input": "Проверь `код` Итогуу.",
+    "expected": "Проверь `код` Итогуу.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "spelling-disabled-leaves-new-cases",
+    "category": "russian-spelling",
+    "input": "Итогуу проверки вобщем готовы.",
+    "expected": "Итогуу проверки вобщем готовы.",
+    "config": {"language":"ru","text_formatting":{"correct_spelling":false}}
+  },
+  {
+    "id": "spelling-auto-leaves-new-cases",
+    "category": "russian-spelling",
+    "input": "Итогуу проверки вобщем готовы.",
+    "expected": "Итогуу проверки вобщем готовы.",
+    "config": {"language":"auto"}
+  },
+  {
+    "id": "development-gigaam-names",
+    "category": "term-aliases",
+    "input": "Проверь виндовс, Виндовс и гедхаб.",
+    "expected": "Проверь Windows, Windows и GitHub.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "development-gigaam-inflections",
+    "category": "term-aliases",
+    "input": "Сравни пол реквесты и новые полреквесты, автора полреквеста и ветку с полреквестом.",
+    "expected": "Сравни пул-реквесты и новые пул-реквесты, автора пул-реквеста и ветку с пул-реквестом.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "development-contextual-issue",
+    "category": "term-aliases",
+    "input": "Создадим ишью. Проверь открытые ишь. Уже открыто 2 ишь. Проверим «открытые ишь».",
+    "expected": "Создадим issue. Проверь открытые issue. Уже открыто 2 issue. Проверим «открытые issue».",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "development-ordinary-russian",
+    "category": "term-aliases",
+    "input": "Наш гид сказал: ишь ты. Открытые двери.",
+    "expected": "Наш гид сказал: ишь ты. Открытые двери.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "development-issue-boundaries",
+    "category": "term-aliases",
+    "input": "Открытые. Ишь ты. Открытые\nишь какой. Создадим\u2029ишь ты. Проверь `создадим ишью` и 2 ишь.",
+    "expected": "Открытые. Ишь ты. Открытые\nишь какой. Создадим\u2029ишь ты. Проверь `создадим ишью` и 2 ишь.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"],"capitalize_sentences":false}}
+  },
+  {
+    "id": "development-gigaam-disabled",
+    "category": "term-aliases",
+    "input": "Проверь виндовс, гедхаб, полреквесты и открытые ишь.",
+    "expected": "Проверь виндовс, гедхаб, полреквесты и открытые ишь.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "release-digits",
+    "category": "repetitions",
+    "input": "Проверяем релиз новый ноль четыре четыре и версию ноль пять пять.",
+    "expected": "Проверяем релиз новый ноль четыре четыре и версию ноль пять пять.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "release-digits-after-comma-pause",
+    "category": "repetitions",
+    "input": "Проверяем релиз, ноль четыре четыре сегодня.",
+    "expected": "Проверяем релиз, ноль четыре четыре сегодня.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "technical-inflections-reviewed",
+    "category": "russian-spelling",
+    "input": "Комиты готовы, проверь комитами и пул реквестов.",
+    "expected": "Коммиты готовы, проверь коммитами и пул-реквестов.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "technical-inflections-disabled",
+    "category": "russian-spelling",
+    "input": "Комиты готовы, проверь комитами и пул реквестов.",
+    "expected": "Комиты готовы, проверь комитами и пул реквестов.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "technical-inflections-preserve-base-aliases",
+    "category": "russian-spelling",
+    "input": "Проверь комит и пул реквест.",
+    "expected": "Проверь commit и pull request.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "spelling-explicit-rule-priority",
+    "category": "russian-spelling",
+    "input": "Вобщем всё готово.",
+    "expected": "По итогу всё готово.",
+    "config": {"language":"ru","replacement_rules":[{"id":"phrase","find":"Вобщем","replace":"По итогу","enabled":true,"match":"word"}]}
+  },
+  {
+    "id": "sentence-start-spelling-after-abbreviation",
+    "category": "russian-spelling",
+    "input": "г. Итогуу и проф. Компьюетр. Готово. Итогуу проверки достаточно.",
+    "expected": "Г. Итогуу и проф. Компьюетр. Готово. Итогу проверки достаточно.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "technical-inflections-literal-term-priority",
+    "category": "dictionary-preservation",
+    "input": "Проверь комиты.",
+    "expected": "Проверь комиты.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"],"custom_words":["комиты"]}}
+  },
+  {
+    "id": "issue-sidebar-reviewed",
+    "category": "term-aliases",
+    "input": "Открой issu и сайтбар, затем side bar и сайдбар.",
+    "expected": "Открой issue и sidebar, затем sidebar и sidebar.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "sidebar-case-endings",
+    "category": "term-aliases",
+    "input": "Ширина сайтбара, в сайтбаре и между сайтбарами.",
+    "expected": "Ширина сайдбара, в сайдбаре и между сайдбарами.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "issue-sidebar-valid-words",
+    "category": "term-aliases",
+    "input": "Проверь issue, issues, issuance, tissue, sidebar и сайдбара.",
+    "expected": "Проверь issue, issues, issuance, tissue, sidebar и сайдбара.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "issue-sidebar-disabled",
+    "category": "term-aliases",
+    "input": "Открой issu и сайтбар.",
+    "expected": "Открой issu и сайтбар.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "issue-sidebar-protected",
+    "category": "term-aliases",
+    "input": "Проверь `issu сайтбар`, issu.txt и https://example.org/issu.",
+    "expected": "Проверь `issu сайтбар`, issu.txt и https://example.org/issu.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]}}
+  },
+  {
+    "id": "issue-sidebar-explicit-rule",
+    "category": "term-aliases",
+    "input": "Открой issu.",
+    "expected": "Открой задачу.",
+    "config": {"language":"ru","text_formatting":{"enabled_presets":["development"]},"replacement_rules":[{"id":"term","find":"issu","replace":"задачу","enabled":true,"match":"word"}]}
+  },
+  {
+    "id": "reviewed-russian-typos",
+    "category": "russian-spelling",
+    "input": "По ширене блок должен быть атамарным.",
+    "expected": "По ширине блок должен быть атомарным.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "reviewed-regret-context",
+    "category": "russian-spelling",
+    "input": "Выглядит клёво, жаля только цвет другой. Мне жаля. Жаля, что не получилось.",
+    "expected": "Выглядит клёво, жаль только цвет другой. Мне жаль. Жаль, что не получилось.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "reviewed-participle-preserved",
+    "category": "russian-spelling",
+    "input": "Оса защищалась, жаля противника.",
+    "expected": "Оса защищалась, жаля противника.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "reviewed-context-not-cached",
+    "category": "russian-spelling",
+    "input": "Мне жаля. Оса защищалась, жаля противника.",
+    "expected": "Мне жаль. Оса защищалась, жаля противника.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "reviewed-typos-protected",
+    "category": "russian-spelling",
+    "input": "Проверь `ширене атамарным жаля`, ширене.txt и https://example.org/ширене.",
+    "expected": "Проверь `ширене атамарным жаля`, ширене.txt и https://example.org/ширене.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "reviewed-typos-disabled",
+    "category": "russian-spelling",
+    "input": "По ширене блок должен быть атамарным. Мне жаля.",
+    "expected": "По ширене блок должен быть атамарным. Мне жаля.",
+    "config": {"language":"ru","text_formatting":{"correct_spelling":false}}
+  },
+  {
+    "id": "reviewed-typos-custom-terms",
+    "category": "russian-spelling",
+    "input": "По ширене блок должен быть атамарным. Мне жаля.",
+    "expected": "По ширене блок должен быть атамарным. Мне жаля.",
+    "config": {"language":"ru","text_formatting":{"custom_words":["ширене","атамарным","жаля"]}}
+  },
+  {
+    "id": "reviewed-regret-sentence-boundary",
+    "category": "russian-spelling",
+    "input": "Оса защищалась, жаля. Что произошло дальше?",
+    "expected": "Оса защищалась, жаля. Что произошло дальше?",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "reviewed-context-after-preserved-participle",
+    "category": "russian-spelling",
+    "input": "Оса защищалась, жаля противника. Мне жаля.",
+    "expected": "Оса защищалась, жаля противника. Мне жаль.",
+    "config": {"language":"ru"}
+  },
+  {
+    "id": "dimensions-pause-comma-between-factors",
+    "category": "dimensions",
+    "input": "Размер 47, на 35 мм",
+    "expected": "Размер 47 х 35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-pause-comma-before-unit",
+    "category": "dimensions",
+    "input": "Размер 47 на 35, мм",
+    "expected": "Размер 47 х 35 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-delta-comma-preserved",
+    "category": "dimensions",
+    "input": "Узел 5, на 2 мм меньше",
+    "expected": "Узел 5, на 2 мм меньше.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "dimensions-range-comma-preserved",
+    "category": "dimensions",
+    "input": "От 2 до 5, на 2 мм",
+    "expected": "От 2 до 5, на 2 мм.",
+    "config": {"language":"ru","text_formatting":{"normalize_dimensions":true}}
+  },
+  {
+    "id": "punctuation-none-aa-lowercase-after-removed-break",
+    "category": "punctuation-mode",
+    "input": "Готово. Следующей задачей проверим Москва и API.",
+    "expected": "готово следующей задачей проверим Москва и API",
+    "config": {"language":"ru","text_formatting":{"punctuation_mode":"none","capitalize_sentences":false,"final_punctuation":false}}
+  },
+  {
+    "id": "voice-tochka-in-no-punctuation-mode",
+    "category": "voice-punctuation",
+    "input": "готово точка следующей задачей проверим точка",
+    "expected": "готово. Следующей задачей проверим.",
+    "config": {"language":"ru","text_formatting":{"punctuation_mode":"none","capitalize_sentences":false,"final_punctuation":false,"voice_punctuation":true}},
+    "idempotent": false
+  },
+  {
+    "id": "voice-tochka-preserves-idioms",
+    "category": "voice-punctuation",
+    "input": "Болевая точка и точка зрения",
+    "expected": "болевая точка и точка зрения",
+    "config": {"language":"ru","text_formatting":{"punctuation_mode":"none","capitalize_sentences":false,"final_punctuation":false,"voice_punctuation":true}}
+  },
+  {
+    "id": "replacement-multi-variants",
+    "category": "replacements",
+    "input": "Открыли кубер и кубернетес в кластере.",
+    "expected": "Открыли Kubernetes и Kubernetes в кластере.",
+    "config": {"language":"ru","replacement_rules":[{"id":"r1","split_variants":true,"find":"кубер | кубернетес","replace":"Kubernetes","match":"word","enabled":true}]}
+  },
+  {
+    "id": "replacement-multiline-template",
+    "category": "replacements",
+    "input": "Вывод: норма мрт",
+    "expected": "Вывод: Область осмотра:\n  - без очаговых изменений\n  - контуры ровные",
+    "config": {"language":"ru","replacement_rules":[{"id":"t1","kind":"template","find":"норма мрт","replace":"Область осмотра:\n  - без очаговых изменений\n  - контуры ровные","match":"phrase","enabled":true}]},
+    "idempotent": false
+  }
+]

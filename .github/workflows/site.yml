@@ -1,0 +1,148 @@
+name: Site
+
+# Site edits avoid the app's three-OS matrix. Pull requests also run it for the
+# native model manifest, which its catalog checks compare the site against, and
+# for the app's overlay sources, which the hero builds.
+#
+# Deployment hangs off two triggers. Push to main, because the landing page
+# lives on its own cycle: a typo in the copy should not wait for the next
+# release. `release: published`, because the version badge in the hero is
+# resolved at build time, and without a rebuild it lies until the next copy
+# change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      # The hero builds the app's own overlay from these.
+      - 'desktop/src/overlay/**'
+      - 'desktop/src/pages/overlayEditor/templates.ts'
+      - 'desktop/src/pages/overlayEditor/simulatedVoice.ts'
+      - 'desktop/src/components/Icon.tsx'
+      - 'desktop/src/color.ts'
+      - 'desktop/tsconfig.json'
+      - '.node-version'
+      - '.github/workflows/site.yml'
+  release:
+    types: [published]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'site/**'
+      # Catalog regression tests compare the site with the native manifest.
+      # A merged manifest change alone does not alter the deployed page.
+      - 'desktop/src-tauri/src/model.rs'
+      # The hero builds the app's own overlay from these.
+      - 'desktop/src/overlay/**'
+      - 'desktop/src/pages/overlayEditor/templates.ts'
+      - 'desktop/src/pages/overlayEditor/simulatedVoice.ts'
+      - 'desktop/src/components/Icon.tsx'
+      - 'desktop/src/color.ts'
+      - 'desktop/tsconfig.json'
+      - '.node-version'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancelling a pull request check on a new push is right; cancelling a
+# deployment already under way is not.
+#
+# Production uses one group for every trigger rather than `github.ref`: on
+# `release: published` the ref is a tag, so the release deploy would land in a
+# group of its own and could run alongside a deploy from a push to main. If
+# that push finished last, it would overwrite the fresh site with its own,
+# older `github.sha` — and so on until the next trigger. A shared group puts
+# them in a queue.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('{0}-{1}', github.workflow, github.ref) || 'site-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: site
+
+jobs:
+  build:
+    name: Typecheck, build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # On `release: published` checkout takes the release tag by default,
+          # and the deploy would roll the landing page back to the copy as of
+          # that tag. The desired effect is the exact opposite: the current
+          # site, rebuilt with the new version. Main is resolved to a sha once,
+          # here, so the deploy below ships this exact commit even if main
+          # moves in between.
+          ref: ${{ github.event_name == 'release' && 'main' || github.sha }}
+      - id: source
+        working-directory: .
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: site/package.json
+      - run: pnpm install --frozen-lockfile
+      - name: Audit site dependencies
+        run: pnpm audit --prod=false --audit-level moderate
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+
+  deploy:
+    name: Deploy to Cloudflare
+    # The check job deliberately has no credentials so it also builds from
+    # forks; the secrets live only here, and only on the main branch. The
+    # condition checks the branch explicitly: `workflow_dispatch` can be started
+    # from any branch, and the checkout below takes `github.sha`, so without
+    # this a manual run would ship an arbitrary branch to production.
+    if: >-
+      github.repository == 'stofll/Sotto'
+      && (github.event_name == 'release'
+          || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main'))
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://sotto.today
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: site/package.json
+      - run: pnpm install --frozen-lockfile
+      - name: Resolve the latest stable release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          metadata=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{tag_name, published_at}')
+          printf 'metadata=%s\n' "$metadata" >> "$GITHUB_OUTPUT"
+      # The build takes a second, so the deploy builds for itself rather than
+      # pulling an artifact from the neighbouring job: fewer moving parts.
+      - run: pnpm build
+        env:
+          SOTTO_RELEASE_METADATA: ${{ steps.release.outputs.metadata }}
+      - uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The working directory for an action is set here: `defaults.run`
+          # does not apply to it.
+          workingDirectory: site
+          wranglerVersion: '4.134.0'
+          packageManager: pnpm
+          command: deploy

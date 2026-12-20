@@ -1,0 +1,9 @@
+/* Most of the layout reflows on its own through auto-fit grids and clamp().
+   These are the few places where the arrangement itself has to change. */
+@media (max-width: 640px) {
+  .hero-buttons { width: 100%; }
+  .hero-buttons .button { flex: 1; }
+  .dialog-inner { padding: 22px; }
+  .steps li { padding-right: 0; }
+  .platform { padding: 20px 22px; }
+}

@@ -1,0 +1,31 @@
+/* The header stays put and lets the page show through, softened. */
+.header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border-subtle); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 16px; }
+.desktop-nav { display: flex; align-items: center; gap: 28px; margin-left: auto; font: 400 0.8125rem var(--font-mono); }
+.desktop-nav a, .mobile-nav a { color: var(--text-muted); transition: color 160ms; }
+.desktop-nav a:hover, .mobile-nav a:hover { color: var(--text); }
+.header-actions { display: flex; align-items: center; gap: 16px; }
+.locale-switcher > * { padding: 5px 10px; font-size: 0.6875rem; }
+.icon-button { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); }
+.icon-button:hover { color: var(--text); }
+.menu-toggle { display: none; }
+/* The switch shows the theme it turns on. */
+.theme-toggle[aria-pressed="true"] .theme-moon, .theme-toggle:not([aria-pressed="true"]) .theme-sun { display: none; }
+.mobile-nav { display: flex; flex-direction: column; gap: 18px; padding-block: 8px 24px; font: 400 0.9375rem var(--font-mono); }
+.mobile-nav-locale { align-self: flex-start; }
+
+/* The locale switcher appears twice: in the bar, and inside the mobile menu.
+   Both breakpoints are the menu's own, or between them neither would be on
+   screen and the page would offer no way to change language. */
+@media (max-width: 900px) {
+  .desktop-nav, .desktop-only { display: none; }
+  .menu-toggle { display: inline-flex; }
+}
+@media (min-width: 901px) {
+  .mobile-nav { display: none !important; }
+  /* Beside the locale switcher, matches its height; on phones it pairs with the menu button instead. */
+  .theme-toggle { width: 31px; height: 31px; }
+  .theme-toggle svg { width: 16px; height: 16px; }
+}
+/* The stylesheet describes the page as scripts leave it, so nothing moves once
+   they run. What changes without JavaScript is in Base.astro's <noscript>. */
